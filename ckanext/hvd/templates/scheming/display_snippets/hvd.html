@@ -1,0 +1,17 @@
+{%- set tree = h.hvd_display(data[field.field_name]) -%}
+{%- if tree -%}
+  {% asset 'hvd/hvd-css' %}
+  <span class="hvd-badge">{{ _('HVD') }}</span>
+  <ul class="hvd-display">
+    {%- for category in tree -%}
+      <li>{{ category.label }}
+        {%- if category.children -%}
+          <ul>{%- for item in category.children -%}<li>{{ item.label }}</li>{%- endfor -%}</ul>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+  {%- if h.check_access('package_update', {'id': data.id}) -%}
+    <a class="hvd-validate-link" href="{{ h.url_for('hvd.validate', id=data.name or data.id) }}">{{ _('Check against DCAT-AP HVD') }}</a>
+  {%- endif -%}
+{%- endif -%}

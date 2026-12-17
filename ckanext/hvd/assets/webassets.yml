@@ -1,0 +1,9 @@
+hvd:
+  output: ckanext-hvd/%(version)s_hvd.js
+  contents:
+    - js/hvd.js
+
+hvd-css:
+  output: ckanext-hvd/%(version)s_hvd.css
+  contents:
+    - css/hvd.css

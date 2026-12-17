@@ -1,0 +1,7 @@
+.hvd-field .hvd-body { margin-top: .75rem; padding-left: 1.5rem; border-left: 3px solid #cfd6dd; }
+.hvd-field select[multiple] { width: 100%; max-width: 46rem; }
+.hvd-field [hidden] { display: none !important; }
+.hvd-field .hvd-pick-first { color: #4a5560; margin: .5rem 0 0; }
+.hvd-display { margin: 0; padding-left: 1.1rem; }
+.hvd-display ul { margin: .15rem 0 .35rem; padding-left: 1.1rem; }
+.hvd-badge { display: inline-block; padding: .1rem .5rem; margin-right: .5rem; border-radius: .25rem; background: #1c4b6b; color: #fff; font-weight: 700; font-size: .85rem; }

@@ -1,0 +1,17 @@
+{
+  "scheming_presets_version": 1,
+  "about": "Scheming preset for ckanext-hvd",
+  "about_url": "https://github.com/bjornhagstrom/ckanext-hvd",
+  "presets": [
+    {
+      "preset_name": "hvd_category",
+      "values": {
+        "form_snippet": "hvd.html",
+        "display_snippet": "hvd.html",
+        "mcp_display_helper": "hvd_category_labels",
+        "validators": "ignore_missing hvd_category hvd_data_services hvd_licence scheming_multiple_text",
+        "output_validators": "scheming_load_json"
+      }
+    }
+  ]
+}

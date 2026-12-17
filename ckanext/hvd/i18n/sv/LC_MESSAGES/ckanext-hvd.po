@@ -1,0 +1,301 @@
+# Swedish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-31 11:22+0100\n"
+"PO-Revision-Date: 2026-10-06 22:21+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: sv\n"
+"Language-Team: sv <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "The checker needs pyshacl. Install ckanext-hvd[validation]."
+msgstr "Kontrollen kräver pyshacl. Installera ckanext-hvd[validation]."
+
+msgid "The checker needs ckanext-dcat with the dcat plugin enabled."
+msgstr "Kontrollen kräver ckanext-dcat med pluginet dcat aktiverat."
+
+msgid "Choose on or off."
+msgstr "Välj på eller av."
+
+msgid "Enter a web address that starts with http:// or https://."
+msgstr "Ange en webbadress som börjar med http:// eller https://."
+
+msgid "A licence or a rights statement is missing."
+msgstr "En licens eller ett rättighetsuttalande saknas."
+
+msgid "Use the most precise category: choose the dataset under the category when one fits (HVD 3.0.1 requires it)."
+msgstr "Använd den mest precisa kategorin: välj datamängden under kategorin när en passar (HVD 3.0.1 kräver det)."
+
+msgid "A high-value dataset must be available through an API (a data service)."
+msgstr "En värdefull datamängd måste vara tillgänglig via ett API (en datatjänst)."
+
+msgid "The licence of a high-value dataset, and of its API, must be CC0 or CC BY 4.0."
+msgstr "Licensen för en värdefull datamängd, och för dess API, måste vara CC0 eller CC BY 4.0."
+
+msgid ""
+"A distribution of a high-value dataset is either an API (a data service) or a bulk download (a download address), not"
+" both and not neither."
+msgstr ""
+"En distribution i en värdefull datamängd är antingen ett API (en datatjänst) eller en bulknedladdning (en "
+"nedladdningsadress), inte båda och inte ingetdera."
+
+msgid "An English version of the text is expected (the HVD reporting asks for it)."
+msgstr "En engelsk version av texten förväntas (HVD-rapporteringen kräver den)."
+
+msgid "A contact point is missing."
+msgstr "En kontaktpunkt saknas."
+
+msgid "The dataset has no distribution: add an API (a data service) or a download address."
+msgstr "Datamängden har ingen distribution: lägg till ett API (en datatjänst) eller en nedladdningsadress."
+
+msgid "A documentation page is missing."
+msgstr "En dokumentationssida saknas."
+
+msgid "The link to the API description is missing."
+msgstr "Länken till API-beskrivningen saknas."
+
+msgid "The address of the service (endpoint URL) is missing."
+msgstr "Tjänstens adress (endpoint URL) saknas."
+
+msgid "The legislation (Regulation (EU) 2023/138) is not stated."
+msgstr "Lagstiftningen (förordning (EU) 2023/138) är inte angiven."
+
+msgid "The HVD category is missing."
+msgstr "HVD-kategorin saknas."
+
+msgid "The title is missing."
+msgstr "Titeln saknas."
+
+msgid "The description is missing."
+msgstr "Beskrivningen saknas."
+
+msgid "The licence is missing."
+msgstr "Licensen saknas."
+
+msgid "The text has no language tag."
+msgstr "Texten saknar språkangivelse."
+
+msgid "The category is not a concept in the HVD vocabulary."
+msgstr "Kategorin finns inte i HVD-vokabulären."
+
+msgid ""
+"The most precise category is required by DCAT-AP HVD 3.0.1, and this dataset names only a category. The requirement "
+"is switched off on this portal, but a checker of the specification will refuse the dataset. Choose the dataset under "
+"the category."
+msgstr ""
+"Den mest precisa kategorin krävs av DCAT-AP HVD 3.0.1, och den här datamängden anger bara en kategori. Kravet är "
+"avstängt på den här portalen, men en kontroll mot specifikationen underkänner datamängden. Välj datamängden under "
+"kategorin."
+
+#, python-brace-format
+msgid "Choose the dataset under the category ({category}). DCAT-AP HVD 3.0.1 requires the most precise category."
+msgstr "Välj datamängden under kategorin ({category}). DCAT-AP HVD 3.0.1 kräver den mest precisa kategorin."
+
+#, python-brace-format
+msgid "Unknown high-value dataset category: {value}"
+msgstr "Okänd kategori för värdefulla datamängder: {value}"
+
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0, given as the licence's address (for example "
+"https://creativecommons.org/licenses/by/4.0/). The licence '{licence}' is not given as one of them."
+msgstr ""
+"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0, angiven som licensens webbadress (till exempel "
+"https://creativecommons.org/licenses/by/4.0/). Licensen '{licence}' är inte angiven som någon av dem."
+
+msgid ""
+"A distribution of a high-value dataset needs its own licence, CC0 or CC BY 4.0: this portal does not pass the "
+"dataset's licence on to its distributions."
+msgstr ""
+"En distribution i en värdefull datamängd behöver en egen licens, CC0 eller CC BY 4.0: portalen för inte vidare "
+"datamängdens licens till distributionerna."
+
+msgid "A distribution of a high-value dataset needs a licence, CC0 or CC BY 4.0."
+msgstr "En distribution i en värdefull datamängd behöver en licens, CC0 eller CC BY 4.0."
+
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0. The export cannot give the licence '{licence}' as one of "
+"them: a licence without a version, such as CKAN's own cc-by, is not CC BY 4.0."
+msgstr ""
+"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0. Exporten kan inte ange licensen '{licence}' som någon "
+"av dem: en licens utan version, som CKAN:s egen cc-by, är inte CC BY 4.0."
+
+msgid "a licence given as the address of CC0 or CC BY 4.0, if it has its own"
+msgstr "en licens angiven som webbadressen till CC0 eller CC BY 4.0, om den har en egen"
+
+msgid "The download address must be a web address that starts with http:// or https://."
+msgstr "Nedladdningsadressen måste vara en webbadress som börjar med http:// eller https://."
+
+msgid "a name"
+msgstr "ett namn"
+
+msgid "a link to the API description (OpenAPI or Swagger)"
+msgstr "en länk till API-beskrivningen (OpenAPI eller Swagger)"
+
+msgid "a documentation page (a web address)"
+msgstr "en dokumentationssida (en webbadress)"
+
+msgid "a contact that is an e-mail address"
+msgstr "en kontakt som är en e-postadress"
+
+#, python-brace-format
+msgid "A data service of a high-value dataset needs {missing}."
+msgstr "En datatjänst i en värdefull datamängd behöver {missing}."
+
+#, python-brace-format
+msgid "The data service '{service}' in the registry needs {missing}. Complete it in the data service registry."
+msgstr "Datatjänsten '{service}' i registret behöver {missing}. Komplettera den i datatjänstregistret."
+
+#, python-brace-format
+msgid "Resource {resource}: {problem}"
+msgstr "Resurs {resource}: {problem}"
+
+#, python-brace-format
+msgid "Resource {resource}, data service {service}: it needs {missing}."
+msgstr "Resurs {resource}, datatjänst {service}: den behöver {missing}."
+
+msgid "Not authorised to check this dataset"
+msgstr "Du får inte kontrollera den här datamängden"
+
+msgid "Dataset not found"
+msgstr "Datamängden hittades inte"
+
+msgid "High-value datasets (HVD)"
+msgstr "Värdefulla datamängder (HVD)"
+
+msgid "Require the most precise category"
+msgstr "Kräv den mest precisa kategorin"
+
+msgid "On (the specification requires it)"
+msgstr "På (specifikationen kräver det)"
+
+msgid "Off"
+msgstr "Av"
+
+msgid ""
+"On: a dataset that names only a category with datasets under it cannot be saved. Off: it can be saved, and the check "
+"page warns that the specification requires the more precise category."
+msgstr ""
+"På: en datamängd som bara anger en kategori som har datamängder under sig kan inte sparas. Av: den kan sparas, och "
+"kontrollsidan varnar för att specifikationen kräver den mer precisa kategorin."
+
+msgid "Page about which datasets may be marked"
+msgstr "Sida om vilka datamängder som får märkas"
+
+msgid "Optional. The dataset form links to this page next to the high-value dataset field."
+msgstr "Valfritt. Datamängdsformuläret länkar till den här sidan vid fältet för värdefulla datamängder."
+
+msgid "Check against DCAT-AP HVD"
+msgstr "Kontrollera mot DCAT-AP HVD"
+
+msgid ""
+"The dataset’s DCAT export is checked against the European shapes for DCAT-AP HVD 3.0.1. This is a structural check of"
+" the metadata, not a legal assessment of whether the dataset meets Regulation (EU) 2023/138. Nothing is saved."
+msgstr ""
+"Datamängdens DCAT-export kontrolleras mot EU:s SHACL-former för DCAT-AP HVD 3.0.1. Det är en strukturell kontroll av "
+"metadatan, inte en juridisk bedömning av om datamängden uppfyller förordning (EU) 2023/138. Inget sparas."
+
+msgid "No violations found."
+msgstr "Inga fel hittades."
+
+#, python-brace-format
+msgid "{count} violations found."
+msgstr "{count} fel hittades."
+
+msgid "Violations"
+msgstr "Fel"
+
+msgid "Warnings"
+msgstr "Varningar"
+
+msgid "Information"
+msgstr "Information"
+
+msgid "Part"
+msgstr "Del"
+
+msgid "Property"
+msgstr "Egenskap"
+
+msgid "Problem"
+msgstr "Problem"
+
+msgid "HVD"
+msgstr "HVD"
+
+msgid "High-value dataset (HVD)"
+msgstr "Värdefull datamängd (HVD)"
+
+msgid ""
+"Tick this if the dataset is one of the high-value datasets in Commission Implementing Regulation (EU) 2023/138. Then "
+"choose its category and the dataset under it."
+msgstr ""
+"Kryssa i om datamängden är en av de värdefulla datamängderna i kommissionens genomförandeförordning (EU) 2023/138. "
+"Välj sedan dess kategori och datamängden under den."
+
+msgid "Mark only datasets that strictly meet the conditions."
+msgstr "Märk bara datamängder som uppfyller villkoren fullt ut."
+
+msgid ""
+"A dataset is a high-value dataset only if it is one of those the regulation lists, with the content and from the data"
+" holders it describes. A dataset that is merely related to a category is not."
+msgstr ""
+"En datamängd är värdefull bara om den är en av dem som förordningen räknar upp, med det innehåll och från de "
+"dataägare som den beskriver. En datamängd som bara är besläktad med en kategori är det inte."
+
+msgid "The regulation (EU) 2023/138"
+msgstr "Förordningen (EU) 2023/138"
+
+msgid "More information about the high-value datasets"
+msgstr "Mer information om de värdefulla datamängderna"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid ""
+"When the category has datasets under it, choose the one that fits. The specification (DCAT-AP HVD 3.0.1) requires the"
+" most precise category."
+msgstr ""
+"När kategorin har datamängder under sig väljer du den som passar. Specifikationen (DCAT-AP HVD 3.0.1) kräver den mest"
+" precisa kategorin."
+
+msgid ""
+"Choosing the dataset under the category is a requirement of the specification (DCAT-AP HVD 3.0.1). This portal lets "
+"you save without it, but the dataset will not meet the specification."
+msgstr ""
+"Att välja datamängden under kategorin är ett krav i specifikationen (DCAT-AP HVD 3.0.1). Den här portalen låter dig "
+"spara utan det, men datamängden uppfyller då inte specifikationen."
+
+msgid "Choose a category to see its datasets."
+msgstr "Välj en kategori för att se dess datamängder."
+
+msgid "Dataset in the category"
+msgstr "Datamängd i kategorin"
+
+msgid "Dataset in the category (required by the specification)"
+msgstr "Datamängd i kategorin (krävs av specifikationen)"
+
+#~ msgid ""
+#~ "Tick this if the dataset is one of the high-value "
+#~ "datasets in Commission Implementing Regulation (EU) 2023/138. Then "
+#~ "choose its category, and the dataset under it if you "
+#~ "know which."
+#~ msgstr ""
+#~ "Kryssa i om datamängden är en av de värdefulla datamängderna"
+#~ " i kommissionens genomförandeförordning (EU) 2023/138. Välj sedan "
+#~ "dess kategori, och datamängden under den om du vet vilken."
+
+#~ msgid "Dataset in the category (optional)"
+#~ msgstr "Datamängd i kategorin (valfritt)"
+

@@ -1,0 +1,6 @@
+# Parts of CKAN outside ckan.plugins and ckan.plugins.toolkit that this extension imports, each with a reason.
+# Checked by bin/check-ckan-imports. One line each: <path> <module or name>  # accepted|debt: reason
+# accepted: no public way on the CKAN versions this extension supports. debt: should change; the reason says to what.
+# Before adding a line, read ckan/plugins/toolkit.py in each supported CKAN version.
+
+ckanext/hvd/validators.py ckan.lib.navl.dictization_functions  # debt: StopOnError and missing are in the toolkit (2.10-2.12)

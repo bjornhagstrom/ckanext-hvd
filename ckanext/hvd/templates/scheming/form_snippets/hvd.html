@@ -1,0 +1,55 @@
+{#-
+  High-value dataset (HVD): a checkbox, then the categories, then the datasets under the chosen categories.
+  The two lists post under the same name, `hvd_category`; the validator stores one list of concept URIs.
+  assets/js/hvd.js shows and hides the lists; without JavaScript both are shown.
+-#}
+{% asset 'hvd/hvd' %}
+{% asset 'hvd/hvd-css' %}
+{%- set name = field.field_name -%}
+{%- set selected = h.hvd_selected(data.get(name)) -%}
+{%- set groups = h.hvd_form_options() -%}
+{%- set field_errors = errors.get(name) -%}
+<div class="form-group hvd-field" data-hvd-field id="field-{{ name }}">
+  <div class="form-check">
+    <input type="checkbox" class="form-check-input" id="hvd-toggle-{{ name }}" data-hvd-toggle {% if selected %}checked{% endif %}>
+    <label class="form-check-label" for="hvd-toggle-{{ name }}"><strong>{{ h.scheming_language_text(field.label) or _('High-value dataset (HVD)') }}</strong></label>
+  </div>
+  <p class="form-text text-muted" id="hvd-help-{{ name }}">{{ h.scheming_language_text(field.help_text) or _('Tick this if the dataset is one of the high-value datasets in Commission Implementing Regulation (EU) 2023/138. Then choose its category and the dataset under it.') }}</p>
+  {% if field_errors %}<p class="error-block text-danger">{{ field_errors|join(' ') }}</p>{% endif %}
+  <div class="hvd-body" data-hvd-body>
+    <div class="alert alert-warning hvd-notice" role="note">
+      <p class="mb-1"><strong>{{ _('Mark only datasets that strictly meet the conditions.') }}</strong>
+        {{ _('A dataset is a high-value dataset only if it is one of those the regulation lists, with the content and from the data holders it describes. A dataset that is merely related to a category is not.') }}</p>
+      <p class="mb-0">
+        <a href="http://data.europa.eu/eli/reg_impl/2023/138/oj" target="_blank" rel="noopener">{{ _('The regulation (EU) 2023/138') }}</a>
+        {%- if h.hvd_guidance_url() %} · <a href="{{ h.hvd_guidance_url() }}" target="_blank" rel="noopener">{{ _('More information about the high-value datasets') }}</a>{% endif %}
+      </p>
+    </div>
+    <label for="hvd-categories-{{ name }}">{{ _('Category') }}</label>
+    <select multiple size="6" class="form-select" id="hvd-categories-{{ name }}" name="{{ name }}" data-hvd-categories aria-describedby="hvd-help-{{ name }}">
+      {%- for group in groups -%}
+        <option value="{{ group.uri }}" {% if group.uri in selected %}selected{% endif %}>{{ h.hvd_label(group.labels) }}</option>
+      {%- endfor -%}
+    </select>
+    {%- if h.hvd_precise_required() %}
+    <p class="form-text text-muted">{{ _('When the category has datasets under it, choose the one that fits. The specification (DCAT-AP HVD 3.0.1) requires the most precise category.') }}</p>
+    {%- else %}
+    <p class="form-text text-warning">{{ _('Choosing the dataset under the category is a requirement of the specification (DCAT-AP HVD 3.0.1). This portal lets you save without it, but the dataset will not meet the specification.') }}</p>
+    {%- endif %}
+    <p class="hvd-pick-first" data-hvd-pick-first hidden>{{ _('Choose a category to see its datasets.') }}</p>
+    <label for="hvd-items-{{ name }}" class="mt-2">{{ _('Dataset in the category') if h.hvd_precise_required() else _('Dataset in the category (required by the specification)') }}</label>
+    <select multiple size="10" class="form-select" id="hvd-items-{{ name }}" name="{{ name }}" data-hvd-items>
+      {%- for group in groups -%}
+        <optgroup label="{{ h.hvd_label(group.labels) }}" data-category="{{ group.uri }}">
+          {%- for item in group.entries -%}
+            <option value="{{ item.uri }}" {% if item.uri in selected %}selected{% endif %}>{% if item.deep %}{{ h.hvd_label(item.parent_labels) }}: {% endif %}{{ h.hvd_label(item.labels) }}</option>
+          {%- endfor -%}
+        </optgroup>
+      {%- endfor -%}
+    </select>
+    {#- Stored values the lists do not offer are kept, not dropped when the form is saved. -#}
+    {%- for kept in h.hvd_not_offered(selected) -%}
+      <input type="hidden" name="{{ name }}" value="{{ kept.uri }}" data-hvd-kept data-category="{{ kept.category }}">
+    {%- endfor -%}
+  </div>
+</div>

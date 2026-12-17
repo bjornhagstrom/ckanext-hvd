@@ -1,0 +1,39 @@
+{% extends "page.html" %}
+
+{% block subtitle %}{{ _('Check against DCAT-AP HVD') }} – {{ pkg_dict.title or pkg_dict.name }}{% endblock %}
+
+{% block primary_content %}
+<article class="module">
+  <div class="module-content">
+    <h1>{{ _('Check against DCAT-AP HVD') }}</h1>
+    <p><a href="{{ h.url_for('dataset.read', id=pkg_dict.name) }}">{{ pkg_dict.title or pkg_dict.name }}</a></p>
+    <p class="text-muted">{{ _('The dataset’s DCAT export is checked against the European shapes for DCAT-AP HVD 3.0.1. This is a structural check of the metadata, not a legal assessment of whether the dataset meets Regulation (EU) 2023/138. Nothing is saved.') }}</p>
+    {% if error %}
+      <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% elif result %}
+      {% if result.conforms %}
+        <div class="alert alert-success" role="status">{{ _('No violations found.') }}</div>
+      {% else %}
+        <div class="alert alert-danger" role="status">{{ _('{count} violations found.').format(count=result.violations|length) }}</div>
+      {% endif %}
+      {% for group, title in ((result.violations, _('Violations')), (result.warnings, _('Warnings')), (result.infos, _('Information'))) %}
+        {% if group %}
+        <h2>{{ title }} ({{ group|length }})</h2>
+        <div class="table-responsive">
+        <table class="table table-sm hvd-findings">
+          <thead><tr><th>{{ _('Part') }}</th><th>{{ _('Property') }}</th><th>{{ _('Problem') }}</th></tr></thead>
+          <tbody>
+          {% for finding in group %}
+            <tr><td>{{ finding.focus }}</td><td><code>{{ finding.path }}</code></td><td>{{ finding.message }}{% if finding.value %} <small class="text-muted">({{ finding.value|truncate(80) }})</small>{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+</div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  </div>
+</article>
+{% endblock %}
+
+{% block secondary_content %}{% endblock %}

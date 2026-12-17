@@ -1,0 +1,39 @@
+scheming_version: 2
+dataset_type: dataset
+about: Test schema for ckanext-hvd with data services from the registry (ckanext-data-service-registry)
+dataset_fields:
+- field_name: title
+  label: Title
+  preset: title
+  required: true
+- field_name: name
+  label: URL
+  preset: dataset_slug
+- field_name: notes
+  label: Description
+  form_snippet: markdown.html
+- field_name: owner_org
+  label: Organization
+  preset: dataset_organization
+- field_name: hvd_category
+  label: High-value dataset (HVD)
+  preset: hvd_category
+- field_name: contact_name
+  label: Contact name
+- field_name: contact_email
+  label: Contact email
+- field_name: license_id
+  label: Licence
+resource_fields:
+- field_name: url
+  label: URL
+  preset: resource_url_upload
+- field_name: name
+  label: Name
+- field_name: download_url
+  label: Download URL
+- field_name: license
+  label: Licence of the distribution
+- field_name: access_service_ids
+  label: Data services
+  preset: data_service_ids

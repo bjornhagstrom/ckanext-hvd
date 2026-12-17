@@ -1,0 +1,291 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 17:52+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "The checker needs pyshacl. Install ckanext-hvd[validation]."
+msgstr ""
+
+msgid "The checker needs ckanext-dcat with the dcat plugin enabled."
+msgstr ""
+
+#, python-brace-format
+msgid "Resource {resource}: {problem}"
+msgstr ""
+
+msgid "Choose on or off."
+msgstr ""
+
+msgid "Enter a web address that starts with http:// or https://."
+msgstr ""
+
+msgid "A licence or a rights statement is missing."
+msgstr ""
+
+msgid ""
+"Use the most precise category: choose the dataset under the category when"
+" one fits (HVD 3.0.1 requires it)."
+msgstr ""
+
+msgid "A high-value dataset must be available through an API (a data service)."
+msgstr ""
+
+msgid ""
+"The licence of a high-value dataset, and of its API, must be CC0 or CC BY"
+" 4.0."
+msgstr ""
+
+msgid ""
+"A distribution of a high-value dataset is either an API (a data service) "
+"or a bulk download (a download address), not both and not neither."
+msgstr ""
+
+msgid ""
+"An English version of the text is expected (the HVD reporting asks for "
+"it)."
+msgstr ""
+
+msgid "A contact point is missing."
+msgstr ""
+
+msgid ""
+"The dataset has no distribution: add an API (a data service) or a "
+"download address."
+msgstr ""
+
+msgid "A documentation page is missing."
+msgstr ""
+
+msgid "The link to the API description is missing."
+msgstr ""
+
+msgid "The address of the service (endpoint URL) is missing."
+msgstr ""
+
+msgid "The legislation (Regulation (EU) 2023/138) is not stated."
+msgstr ""
+
+msgid "The HVD category is missing."
+msgstr ""
+
+msgid "The title is missing."
+msgstr ""
+
+msgid "The description is missing."
+msgstr ""
+
+msgid "The licence is missing."
+msgstr ""
+
+msgid "The text has no language tag."
+msgstr ""
+
+msgid "The category is not a concept in the HVD vocabulary."
+msgstr ""
+
+msgid ""
+"The most precise category is required by DCAT-AP HVD 3.0.1, and this "
+"dataset names only a category. The requirement is switched off on this "
+"portal, but a checker of the specification will refuse the dataset. "
+"Choose the dataset under the category."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Choose the dataset under the category ({category}). DCAT-AP HVD 3.0.1 "
+"requires the most precise category."
+msgstr ""
+
+#, python-brace-format
+msgid "Unknown high-value dataset category: {value}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0. The export"
+" cannot give the licence '{licence}' as one of them: a licence without a "
+"version, such as CKAN's own cc-by, is not CC BY 4.0."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0, given as "
+"the licence's address (for example "
+"https://creativecommons.org/licenses/by/4.0/). The licence '{licence}' is"
+" not given as one of them."
+msgstr ""
+
+msgid ""
+"A distribution of a high-value dataset needs its own licence, CC0 or CC "
+"BY 4.0: this portal does not pass the dataset's licence on to its "
+"distributions."
+msgstr ""
+
+msgid "A distribution of a high-value dataset needs a licence, CC0 or CC BY 4.0."
+msgstr ""
+
+msgid "a name"
+msgstr ""
+
+msgid "a link to the API description (OpenAPI or Swagger)"
+msgstr ""
+
+msgid "a documentation page (a web address)"
+msgstr ""
+
+msgid ""
+"The download address must be a web address that starts with http:// or "
+"https://."
+msgstr ""
+
+msgid "a contact that is an e-mail address"
+msgstr ""
+
+msgid "a licence given as the address of CC0 or CC BY 4.0, if it has its own"
+msgstr ""
+
+#, python-brace-format
+msgid "A data service of a high-value dataset needs {missing}."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"The data service '{service}' in the registry needs {missing}. Complete it"
+" in the data service registry."
+msgstr ""
+
+#, python-brace-format
+msgid "Resource {resource}, data service {service}: it needs {missing}."
+msgstr ""
+
+msgid "Not authorised to check this dataset"
+msgstr ""
+
+msgid "Dataset not found"
+msgstr ""
+
+msgid "High-value datasets (HVD)"
+msgstr ""
+
+msgid "Require the most precise category"
+msgstr ""
+
+msgid "On (the specification requires it)"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid ""
+"On: a dataset that names only a category with datasets under it cannot be"
+" saved. Off: it can be saved, and the check page warns that the "
+"specification requires the more precise category."
+msgstr ""
+
+msgid "Page about which datasets may be marked"
+msgstr ""
+
+msgid ""
+"Optional. The dataset form links to this page next to the high-value "
+"dataset field."
+msgstr ""
+
+msgid "Check against DCAT-AP HVD"
+msgstr ""
+
+msgid ""
+"The dataset’s DCAT export is checked against the European shapes for "
+"DCAT-AP HVD 3.0.1. This is a structural check of the metadata, not a "
+"legal assessment of whether the dataset meets Regulation (EU) 2023/138. "
+"Nothing is saved."
+msgstr ""
+
+msgid "No violations found."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} violations found."
+msgstr ""
+
+msgid "Violations"
+msgstr ""
+
+msgid "Warnings"
+msgstr ""
+
+msgid "Information"
+msgstr ""
+
+msgid "Part"
+msgstr ""
+
+msgid "Property"
+msgstr ""
+
+msgid "Problem"
+msgstr ""
+
+msgid "HVD"
+msgstr ""
+
+msgid "High-value dataset (HVD)"
+msgstr ""
+
+msgid ""
+"Tick this if the dataset is one of the high-value datasets in Commission "
+"Implementing Regulation (EU) 2023/138. Then choose its category and the "
+"dataset under it."
+msgstr ""
+
+msgid "Mark only datasets that strictly meet the conditions."
+msgstr ""
+
+msgid ""
+"A dataset is a high-value dataset only if it is one of those the "
+"regulation lists, with the content and from the data holders it "
+"describes. A dataset that is merely related to a category is not."
+msgstr ""
+
+msgid "The regulation (EU) 2023/138"
+msgstr ""
+
+msgid "More information about the high-value datasets"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid ""
+"When the category has datasets under it, choose the one that fits. The "
+"specification (DCAT-AP HVD 3.0.1) requires the most precise category."
+msgstr ""
+
+msgid ""
+"Choosing the dataset under the category is a requirement of the "
+"specification (DCAT-AP HVD 3.0.1). This portal lets you save without it, "
+"but the dataset will not meet the specification."
+msgstr ""
+
+msgid "Choose a category to see its datasets."
+msgstr ""
+
+msgid "Dataset in the category"
+msgstr ""
+
+msgid "Dataset in the category (required by the specification)"
+msgstr ""
+

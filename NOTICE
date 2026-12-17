@@ -1,0 +1,12 @@
+ckanext-hvd is MIT-licensed (see LICENSE). It bundles two third-party works:
+
+1. ckanext/hvd/shacl/hvd-SHACL-3.0.1.ttl
+   The SHACL shapes of DCAT-AP HVD 3.0.1, published by SEMIC (Interoperable Europe, European Commission) at
+   https://semiceu.github.io/DCAT-AP/releases/3.0.1-hvd/ . The file is releases/3.0.1-hvd/html/hvd-SHACL-full.ttl of the repository
+   https://github.com/SEMICeu/DCAT-AP (branch gh-pages), fetched 2026-10-31 and included unmodified (byte for byte).
+   Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/ .
+
+2. ckanext/hvd/vocabulary.json
+   The labels and hierarchy of the EU vocabulary of high-value dataset categories, http://data.europa.eu/bna/asd487ae75 (EU Publications Office,
+   data.europa.eu), version 2.2, fetched 2026-12-16 from the SPARQL endpoint of the Publications Office and reduced to the fields this extension uses by scripts/build_vocabulary.py
+   (a modified form of the original). Reuse terms: see the legal notice of the Publications Office, https://data.europa.eu/en/about/legal-notice .

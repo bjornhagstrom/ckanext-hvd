@@ -1,0 +1,14 @@
+version: 1
+groups:
+  - annotation: ckanext-hvd
+    options:
+      - key: ckanext.hvd.hidden_orders
+        default: ""
+        type: list
+        description: EU order numbers (prefixes) of categories or datasets the form does not offer, for example 0602 to leave out the inland waterways datasets that a catalogue without waterways cannot have. Empty (the default) offers everything.
+      - key: ckanext.hvd.require_precise_category
+        default: "true"
+        description: "true or false (a text, not a bool: CKAN's app_globals.reset turns a false value into an empty one). DCAT-AP HVD 3.0.1 requires the most precise category. On (the default), a dataset that names only a category with narrower datasets under it is refused when it is saved. Off, it is saved and the check page warns that the specification asks for it. A sysadmin can change this on the configuration page."
+      - key: ckanext.hvd.guidance_url
+        default: ""
+        description: Optional address of the catalogue's own page about which datasets may be marked as high-value datasets. The form links to it.

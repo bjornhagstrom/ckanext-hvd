@@ -1,0 +1,21 @@
+{% ckan_extends %}
+{% import 'macros/form.html' as form %}
+
+{#- The high-value dataset options, on CKAN's own configuration page (the ones saved by settings.py). -#}
+{% block admin_form %}
+  {{ super() }}
+  {%- set precise = h.hvd_precise_required() -%}
+  <fieldset class="mb-3" id="hvd-settings">
+    <legend>{{ _('High-value datasets (HVD)') }}</legend>
+    {{ form.select('ckanext.hvd.require_precise_category', id='field-hvd-precise-category',
+        label=_('Require the most precise category'),
+        options=[{'value': 'true', 'text': _('On (the specification requires it)')}, {'value': 'false', 'text': _('Off')}],
+        selected='true' if precise else 'false', error=errors.get('ckanext.hvd.require_precise_category'),
+        classes=['control-medium']) }}
+    <p class="form-text text-muted">{{ _('On: a dataset that names only a category with datasets under it cannot be saved. Off: it can be saved, and the check page warns that the specification requires the more precise category.') }}</p>
+    {{ form.input('ckanext.hvd.guidance_url', id='field-hvd-guidance-url', label=_('Page about which datasets may be marked'),
+        value=data.get('ckanext.hvd.guidance_url') or h.hvd_guidance_url(), error=errors.get('ckanext.hvd.guidance_url'),
+        placeholder='https://', classes=['control-medium']) }}
+    <p class="form-text text-muted">{{ _('Optional. The dataset form links to this page next to the high-value dataset field.') }}</p>
+  </fieldset>
+{% endblock %}

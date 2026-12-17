@@ -1,0 +1,12 @@
+include README.md LICENSE NOTICE CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md TESTING.md dev-requirements.txt
+recursive-include ckanext/hvd/templates *
+recursive-include ckanext/hvd/assets *
+recursive-include ckanext/hvd/i18n *
+include ckanext/hvd/vocabulary.json
+include ckanext/hvd/presets.json
+include ckanext/hvd/config_declaration.yaml
+recursive-include ckanext/hvd/shacl *
+global-exclude *.py[cod] __pycache__
+recursive-include ckanext/hvd/tests/fixtures *.yaml
+include babel.cfg babel_ckan_tag_shims.py pytest.ini test.ini Dockerfile.test docker-compose.test.yml
+recursive-include scripts *.py
