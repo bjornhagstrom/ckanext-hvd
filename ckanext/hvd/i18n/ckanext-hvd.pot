@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 17:52+0100\n"
+"POT-Creation-Date: 2026-12-27 13:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,6 +34,12 @@ msgid "Enter a web address that starts with http:// or https://."
 msgstr ""
 
 msgid "A licence or a rights statement is missing."
+msgstr ""
+
+msgid ""
+"The licence is not tied to one of the EU's licence addresses (CC BY 4.0 "
+"or CC0). Use CC BY 4.0 or CC0, given as an address the export knows, for "
+"example https://creativecommons.org/licenses/by/4.0/."
 msgstr ""
 
 msgid ""
@@ -97,6 +103,14 @@ msgstr ""
 msgid "The category is not a concept in the HVD vocabulary."
 msgstr ""
 
+msgid "The contact point needs an e-mail address or a web address."
+msgstr ""
+
+msgid ""
+"This part does not meet a rule of DCAT-AP HVD 3.0.1 that combines several"
+" properties. See the specification."
+msgstr ""
+
 msgid ""
 "The most precise category is required by DCAT-AP HVD 3.0.1, and this "
 "dataset names only a category. The requirement is switched off on this "
@@ -116,9 +130,32 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0. The "
+"licence '{licence}' does not say which version of CC BY it is, so the "
+"export cannot give it as CC BY 4.0."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "A high-value dataset must be published under CC0 or CC BY 4.0. The export"
-" cannot give the licence '{licence}' as one of them: a licence without a "
-"version, such as CKAN's own cc-by, is not CC BY 4.0."
+" cannot give the licence '{licence}' as one of them: it is not an "
+"address, and the portal's licence list gives no address for it."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0, and the "
+"licence '{licence}' is neither."
+msgstr ""
+
+#, python-brace-format
+msgid "Licences on this portal that can be used: {licences}."
+msgstr ""
+
+msgid ""
+"No licence in this portal's list can be used: give CC BY 4.0 or CC0 as "
+"its address (for example https://creativecommons.org/licenses/by/4.0/), "
+"or ask the portal's administrator to add one to the list."
 msgstr ""
 
 #, python-brace-format
@@ -141,15 +178,55 @@ msgstr ""
 msgid "a name"
 msgstr ""
 
-msgid "a link to the API description (OpenAPI or Swagger)"
+msgid "an endpoint address (a web address)"
+msgstr ""
+
+msgid "endpoint addresses that are all web addresses"
+msgstr ""
+
+msgid "a link to the API description (OpenAPI or Swagger, a web address)"
 msgstr ""
 
 msgid "a documentation page (a web address)"
 msgstr ""
 
+#, python-brace-format
+msgid "\"{first}\" or \"{second}\""
+msgstr ""
+
+msgid "a data service"
+msgstr ""
+
 msgid ""
 "The download address must be a web address that starts with http:// or "
 "https://."
+msgstr ""
+
+msgid "a download address"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"A distribution of a high-value dataset is either an API ({service}) or a "
+"bulk download ({download}), and neither is filled in: fill in one of "
+"them."
+msgstr ""
+
+#, python-brace-format
+msgid "The address in \"{field}\" does not count as a download address."
+msgstr ""
+
+#, python-brace-format
+msgid "{field} and an uploaded file"
+msgstr ""
+
+msgid "an uploaded file"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"A distribution of a high-value dataset is either an API ({service}) or a "
+"bulk download ({download}): fill in one of them, not both."
 msgstr ""
 
 msgid "a contact that is an e-mail address"
@@ -175,7 +252,7 @@ msgstr ""
 msgid "Not authorised to check this dataset"
 msgstr ""
 
-msgid "Dataset not found"
+msgid "Dataset not found or you have no permission to view it"
 msgstr ""
 
 msgid "High-value datasets (HVD)"

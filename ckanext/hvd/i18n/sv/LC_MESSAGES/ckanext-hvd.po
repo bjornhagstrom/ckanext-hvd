@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-31 11:22+0100\n"
+"POT-Creation-Date: 2026-12-27 13:09+0000\n"
 "PO-Revision-Date: 2026-10-06 22:21+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -24,6 +24,10 @@ msgstr "Kontrollen kräver pyshacl. Installera ckanext-hvd[validation]."
 msgid "The checker needs ckanext-dcat with the dcat plugin enabled."
 msgstr "Kontrollen kräver ckanext-dcat med pluginet dcat aktiverat."
 
+#, python-brace-format
+msgid "Resource {resource}: {problem}"
+msgstr "Resurs {resource}: {problem}"
+
 msgid "Choose on or off."
 msgstr "Välj på eller av."
 
@@ -32,6 +36,13 @@ msgstr "Ange en webbadress som börjar med http:// eller https://."
 
 msgid "A licence or a rights statement is missing."
 msgstr "En licens eller ett rättighetsuttalande saknas."
+
+msgid ""
+"The licence is not tied to one of the EU's licence addresses (CC BY 4.0 or CC0). Use CC BY 4.0 or CC0, given as an "
+"address the export knows, for example https://creativecommons.org/licenses/by/4.0/."
+msgstr ""
+"Licensen är inte kopplad till någon av EU:s licensadresser (CC BY 4.0 eller CC0). Använd CC BY 4.0 eller CC0, angiven"
+" med en adress som exporten känner till, till exempel https://creativecommons.org/licenses/by/4.0/."
 
 msgid "Use the most precise category: choose the dataset under the category when one fits (HVD 3.0.1 requires it)."
 msgstr "Använd den mest precisa kategorin: välj datamängden under kategorin när en passar (HVD 3.0.1 kräver det)."
@@ -88,6 +99,12 @@ msgstr "Texten saknar språkangivelse."
 msgid "The category is not a concept in the HVD vocabulary."
 msgstr "Kategorin finns inte i HVD-vokabulären."
 
+msgid "The contact point needs an e-mail address or a web address."
+msgstr "Kontaktpunkten behöver en e-postadress eller en webbadress."
+
+msgid "This part does not meet a rule of DCAT-AP HVD 3.0.1 that combines several properties. See the specification."
+msgstr "Den här delen uppfyller inte en regel i DCAT-AP HVD 3.0.1 som gäller flera egenskaper tillsammans. Se specifikationen."
+
 msgid ""
 "The most precise category is required by DCAT-AP HVD 3.0.1, and this dataset names only a category. The requirement "
 "is switched off on this portal, but a checker of the specification will refuse the dataset. Choose the dataset under "
@@ -107,6 +124,37 @@ msgstr "Okänd kategori för värdefulla datamängder: {value}"
 
 #, python-brace-format
 msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0. The licence '{licence}' does not say which version of "
+"CC BY it is, so the export cannot give it as CC BY 4.0."
+msgstr ""
+"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0. Licensen '{licence}' anger inte vilken version av "
+"CC BY den är, så exporten kan inte ange den som CC BY 4.0."
+
+#, python-brace-format
+msgid ""
+"A high-value dataset must be published under CC0 or CC BY 4.0. The export cannot give the licence '{licence}' as one "
+"of them: it is not an address, and the portal's licence list gives no address for it."
+msgstr ""
+"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0. Exporten kan inte ange licensen '{licence}' som "
+"någon av dem: den är ingen adress, och portalens licenslista ger ingen adress för den."
+
+#, python-brace-format
+msgid "A high-value dataset must be published under CC0 or CC BY 4.0, and the licence '{licence}' is neither."
+msgstr "En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0, och licensen '{licence}' är ingen av dem."
+
+#, python-brace-format
+msgid "Licences on this portal that can be used: {licences}."
+msgstr "Licenser i den här portalen som går att använda: {licences}."
+
+msgid ""
+"No licence in this portal's list can be used: give CC BY 4.0 or CC0 as its address (for example "
+"https://creativecommons.org/licenses/by/4.0/), or ask the portal's administrator to add one to the list."
+msgstr ""
+"Ingen licens i portalens lista går att använda: ange CC BY 4.0 eller CC0 med dess adress (till exempel "
+"https://creativecommons.org/licenses/by/4.0/), eller be portalens administratör lägga till en i listan."
+
+#, python-brace-format
+msgid ""
 "A high-value dataset must be published under CC0 or CC BY 4.0, given as the licence's address (for example "
 "https://creativecommons.org/licenses/by/4.0/). The licence '{licence}' is not given as one of them."
 msgstr ""
@@ -123,31 +171,66 @@ msgstr ""
 msgid "A distribution of a high-value dataset needs a licence, CC0 or CC BY 4.0."
 msgstr "En distribution i en värdefull datamängd behöver en licens, CC0 eller CC BY 4.0."
 
-#, python-brace-format
-msgid ""
-"A high-value dataset must be published under CC0 or CC BY 4.0. The export cannot give the licence '{licence}' as one of "
-"them: a licence without a version, such as CKAN's own cc-by, is not CC BY 4.0."
-msgstr ""
-"En värdefull datamängd måste publiceras under CC0 eller CC BY 4.0. Exporten kan inte ange licensen '{licence}' som någon "
-"av dem: en licens utan version, som CKAN:s egen cc-by, är inte CC BY 4.0."
-
-msgid "a licence given as the address of CC0 or CC BY 4.0, if it has its own"
-msgstr "en licens angiven som webbadressen till CC0 eller CC BY 4.0, om den har en egen"
-
-msgid "The download address must be a web address that starts with http:// or https://."
-msgstr "Nedladdningsadressen måste vara en webbadress som börjar med http:// eller https://."
-
 msgid "a name"
 msgstr "ett namn"
 
-msgid "a link to the API description (OpenAPI or Swagger)"
-msgstr "en länk till API-beskrivningen (OpenAPI eller Swagger)"
+msgid "an endpoint address (a web address)"
+msgstr "en ändpunktsadress (en webbadress)"
+
+msgid "endpoint addresses that are all web addresses"
+msgstr "ändpunktsadresser som alla är webbadresser"
+
+msgid "a link to the API description (OpenAPI or Swagger, a web address)"
+msgstr "en länk till API-beskrivningen (OpenAPI eller Swagger, en webbadress)"
 
 msgid "a documentation page (a web address)"
 msgstr "en dokumentationssida (en webbadress)"
 
+#, python-brace-format
+msgid "\"{first}\" or \"{second}\""
+msgstr "\"{first}\" eller \"{second}\""
+
+msgid "a data service"
+msgstr "en datatjänst"
+
+msgid "The download address must be a web address that starts with http:// or https://."
+msgstr "Nedladdningsadressen måste vara en webbadress som börjar med http:// eller https://."
+
+msgid "a download address"
+msgstr "en nedladdningsadress"
+
+#, python-brace-format
+msgid ""
+"A distribution of a high-value dataset is either an API ({service}) or a bulk download ({download}), and neither is "
+"filled in: fill in one of them."
+msgstr ""
+"En distribution i en värdefull datamängd är antingen ett API ({service}) eller en bulknedladdning ({download}), och "
+"inget av dem är ifyllt: fyll i det ena."
+
+#, python-brace-format
+msgid "The address in \"{field}\" does not count as a download address."
+msgstr "Adressen i \"{field}\" räknas inte som en nedladdningsadress."
+
+#, python-brace-format
+msgid "{field} and an uploaded file"
+msgstr "{field} och en uppladdad fil"
+
+msgid "an uploaded file"
+msgstr "en uppladdad fil"
+
+#, python-brace-format
+msgid ""
+"A distribution of a high-value dataset is either an API ({service}) or a bulk download ({download}): fill in one of "
+"them, not both."
+msgstr ""
+"En distribution i en värdefull datamängd är antingen ett API ({service}) eller en bulknedladdning ({download}): fyll "
+"i det ena, inte båda."
+
 msgid "a contact that is an e-mail address"
 msgstr "en kontakt som är en e-postadress"
+
+msgid "a licence given as the address of CC0 or CC BY 4.0, if it has its own"
+msgstr "en licens angiven som webbadressen till CC0 eller CC BY 4.0, om den har en egen"
 
 #, python-brace-format
 msgid "A data service of a high-value dataset needs {missing}."
@@ -158,18 +241,14 @@ msgid "The data service '{service}' in the registry needs {missing}. Complete it
 msgstr "Datatjänsten '{service}' i registret behöver {missing}. Komplettera den i datatjänstregistret."
 
 #, python-brace-format
-msgid "Resource {resource}: {problem}"
-msgstr "Resurs {resource}: {problem}"
-
-#, python-brace-format
 msgid "Resource {resource}, data service {service}: it needs {missing}."
 msgstr "Resurs {resource}, datatjänst {service}: den behöver {missing}."
 
 msgid "Not authorised to check this dataset"
 msgstr "Du får inte kontrollera den här datamängden"
 
-msgid "Dataset not found"
-msgstr "Datamängden hittades inte"
+msgid "Dataset not found or you have no permission to view it"
+msgstr "Datamängden hittades inte, eller så har du inte behörighet att se den"
 
 msgid "High-value datasets (HVD)"
 msgstr "Värdefulla datamängder (HVD)"
@@ -285,17 +364,4 @@ msgstr "Datamängd i kategorin"
 
 msgid "Dataset in the category (required by the specification)"
 msgstr "Datamängd i kategorin (krävs av specifikationen)"
-
-#~ msgid ""
-#~ "Tick this if the dataset is one of the high-value "
-#~ "datasets in Commission Implementing Regulation (EU) 2023/138. Then "
-#~ "choose its category, and the dataset under it if you "
-#~ "know which."
-#~ msgstr ""
-#~ "Kryssa i om datamängden är en av de värdefulla datamängderna"
-#~ " i kommissionens genomförandeförordning (EU) 2023/138. Välj sedan "
-#~ "dess kategori, och datamängden under den om du vet vilken."
-
-#~ msgid "Dataset in the category (optional)"
-#~ msgstr "Datamängd i kategorin (valfritt)"
 

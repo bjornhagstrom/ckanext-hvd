@@ -80,7 +80,7 @@ def test_a_service_keeps_what_the_editor_gave_it():
     g.add((service, DCAT.servesDataset, other))
     g.add((service, DCAT.contactPoint, own))
     HVDProfile(g).graph_from_dataset({"hvd_category": [GEOSPATIAL]}, dataset)
-    assert list(g.objects(service, DCAT.servesDataset)) == [other]
+    assert set(g.objects(service, DCAT.servesDataset)) == {other, dataset}   # the editor's, and this one, which it serves too
     assert list(g.objects(service, DCAT.contactPoint)) == [own]
 
 
@@ -124,3 +124,26 @@ def test_an_upload_gets_its_download_address_only_on_a_distribution_of_the_datas
         dict(upload, uri=str(distribution)), dict(upload, uri=str(stray))]}, dataset)
     assert (distribution, DCAT.downloadURL, URIRef(upload["url"])) in g
     assert (stray, None, None) not in g
+
+
+def test_a_data_service_shared_by_two_hvds_serves_both():
+    """The catalogue export puts every dataset in one graph: a service that two datasets share serves each of them."""
+    g, first, service = _with_service()
+    second = URIRef("https://example.org/dataset/2")
+    distribution = URIRef("https://example.org/dataset/2/resource/1")
+    g.add((second, DCAT.distribution, distribution))
+    g.add((distribution, DCAT.accessService, service))
+    profile = HVDProfile(g)
+    profile.graph_from_dataset({"hvd_category": [GEOSPATIAL]}, first)
+    profile.graph_from_dataset({"hvd_category": [GEOSPATIAL]}, second)
+    assert set(g.objects(service, DCAT.servesDataset)) == {first, second}
+
+
+def test_a_blank_endpoint_is_left_out_of_an_hvds_export():
+    """ckanext-dcat writes a blank item of endpoint_url as an empty text, which the shapes refuse: it is no endpoint."""
+    g, dataset, service = _with_service()
+    g.add((service, DCAT.endpointURL, URIRef("https://example.org/api")))
+    g.add((service, DCAT.endpointURL, Literal("")))
+    g.add((service, DCAT.endpointURL, Literal(" ")))
+    HVDProfile(g).graph_from_dataset({"hvd_category": [GEOSPATIAL]}, dataset)
+    assert list(g.objects(service, DCAT.endpointURL)) == [URIRef("https://example.org/api")]

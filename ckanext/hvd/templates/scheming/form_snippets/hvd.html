@@ -15,7 +15,7 @@
     <label class="form-check-label" for="hvd-toggle-{{ name }}"><strong>{{ h.scheming_language_text(field.label) or _('High-value dataset (HVD)') }}</strong></label>
   </div>
   <p class="form-text text-muted" id="hvd-help-{{ name }}">{{ h.scheming_language_text(field.help_text) or _('Tick this if the dataset is one of the high-value datasets in Commission Implementing Regulation (EU) 2023/138. Then choose its category and the dataset under it.') }}</p>
-  {% if field_errors %}<p class="error-block text-danger">{{ field_errors|join(' ') }}</p>{% endif %}
+  {% if field_errors %}<p class="error-block">{{ field_errors|join(' ') }}</p>{% endif %}
   <div class="hvd-body" data-hvd-body>
     <div class="alert alert-warning hvd-notice" role="note">
       <p class="mb-1"><strong>{{ _('Mark only datasets that strictly meet the conditions.') }}</strong>

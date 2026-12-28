@@ -5,7 +5,7 @@ dataset" and picks the category (and the dataset under it) from the EU vocabular
 rules ask for in the export, checks when the dataset is saved, and a check of the export against SEMIC's SHACL shapes for
 [DCAT-AP HVD 3.0.1](https://semiceu.github.io/DCAT-AP/releases/3.0.1-hvd/) (published 30 October 2026).
 
-**Status: beta (version 0.3.0.dev0).** Not yet published on PyPI: install it from a source checkout or a built wheel, see [Installation](#installation). It
+**Status: beta (version 0.3.0).** On PyPI since 0.3.0, see [Installation](#installation). It
 has not had a formal security audit (see [SECURITY.md](SECURITY.md)). MIT licence; the bundled SHACL shapes and vocabulary are third-party
 material, see [NOTICE](NOTICE).
 
@@ -19,7 +19,7 @@ material, see [NOTICE](NOTICE).
 - `rdflib` 6.1.1 or later (installed with the extension).
 - [ckanext-dcat](https://github.com/ckan/ckanext-dcat) 2.4 or later (2.4.6 is tested) for the export and for the check page; it is the optional extra
   `dcat`. `pyshacl` 0.30 or later (0.30 is tested) for the SHACL check is the optional extra `validation`.
-- Optional: ckanext-data-service-registry (not yet published), see "Data services from a registry" below. Without it nothing changes.
+- Optional: ckanext-data-service-registry, a separate extension (not yet published), see "Data services from a registry" below. Without it nothing changes.
 
 ## Why
 
@@ -28,11 +28,18 @@ Commission Implementing Regulation (EU) 2023/138 lists the datasets that public 
 one is marked in DCAT-AP with `dcatap:applicableLegislation` (the regulation's ELI) and `dcatap:hvdCategory`. ckanext-dcat already reads and
 writes both fields; it has no values to choose from and no form for it. This extension adds those, and the HVD 3.0.1 rules around them.
 
+Tagging a dataset as HVD is not enough for the EU's reporting: a dataset counts only when the regulation is also given on a distribution
+or data service, and its category is the most precise one
+([data.europa.eu's reporting queries](https://dataeuropa.gitlab.io/data-provider-manual/hvd/sparql_queries/)). This is where Swedish HVDs
+failed: in December 2026 all 360 of them failed the Commission's validation, almost all for these two errors
+([Sveriges dataportal](https://docs.dataportal.se/hvd/)). This extension writes the regulation on the dataset, on every distribution and
+on every data service, and by default refuses to save a category that has datasets under it unless one of them is chosen.
+
 ## What it does
 
 ### Form, value, page, export
 
-- **The form field** (Scheming preset `hvd_category`): a checkbox "This is a high-value dataset", then the categories, then the datasets under
+- **The form field** (Scheming preset `hvd_category`): a checkbox (the field's label, by default "High-value dataset (HVD)"), then the categories, then the datasets under
   the chosen categories (a list that follows the choice). Nothing ticked means the dataset is not an HVD and nothing is stored. A notice says
   to mark only datasets that strictly meet the conditions, with a link to the regulation and, when `ckanext.hvd.guidance_url` is set, to your
   own page about which datasets may be marked.
@@ -76,15 +83,16 @@ writes both fields; it has no values to choose from and no form for it. This ext
 - **API or bulk download** (3.0.1, the shapes): each distribution of an HVD has a data service or a download address (`download_url`, a web
   address, written as `dcat:downloadURL`; or an uploaded file), not both and not neither. A link in a resource's `url` is not a download
   address in the export, so add `download_url` to the resource fields of the schema (ckanext-dcat's DCAT-AP schemas have it).
-- **Data services**: a data service of an HVD needs `title`, `endpoint_description` (the API description, mandatory in 3.0.1) and `documentation`
-  (a web address); `contact_email` must be an e-mail address. Add `documentation` and `contact_email` to the `access_services` subfields of
-  the schema, and `uri` if a service is to be exported with an address of its own.
+- **Data services**: a data service of an HVD needs `title`, `endpoint_url` (at least one, and every one a web address),
+  `endpoint_description` (the API description, mandatory in 3.0.1, a web address) and `documentation` (a web address); `contact_email` must
+  be an e-mail address. Add `documentation` and `contact_email` to the `access_services` subfields of the schema, and `uri` if a service is
+  to be exported with an address of its own.
 - **Which resources are checked**: on CKAN 2.12, CKAN validates only the resources that change, and so do these checks; CKAN 2.10 and 2.11
   validate every resource at each save. A dataset that becomes an HVD is checked with all its resources on every version (the extension
   chains `package_update`), with the messages on the HVD field. On CKAN 2.12 an HVD saved before a check became stricter can be corrected
   one resource at a time; on 2.10 and 2.11 it is corrected in one save, or by taking the HVD mark off, correcting the dataset and putting the
   mark back.
-- **Data services from a registry**: a resource can point at services in ckanext-data-service-registry (not yet published; `access_service_ids`, optional). They are
+- **Data services from a registry**: a resource can point at services in ckanext-data-service-registry (a separate extension, not yet published; `access_service_ids`, optional). They are
   checked the same way when the dataset is saved, with the service named in the message, and the export treats them like embedded ones when the
   registry's profile comes before `hvd` in the profile chain. Without the registry nothing changes.
 
@@ -98,11 +106,11 @@ the dataset's DCAT export against SEMIC's SHACL shapes with pyshacl (`pip instal
 
 ## Installation
 
-The extension is not on PyPI yet. Install it into the virtualenv that CKAN runs in, together with ckanext-scheming (and, for the export and the
+Install the extension into the virtualenv that CKAN runs in, together with ckanext-scheming (and, for the export and the
 check page, ckanext-dcat):
 
 ```
-pip install ckanext-scheming==3.1.0
+pip install "ckanext-hvd[validation,dcat]==0.3.0" ckanext-scheming==3.1.0
 ```
 
 From a source checkout (add `-e` for an editable install):
@@ -115,11 +123,11 @@ Or build a wheel and install that (`python -m build` needs the `build` package; 
 
 ```
 python -m build
-pip install "dist/ckanext_hvd-0.3.0.dev0-py3-none-any.whl[validation,dcat]"
+pip install "dist/ckanext_hvd-0.3.0-py3-none-any.whl[validation,dcat]"
 ```
 
 The templates, assets, compiled translations (`.mo`), vocabulary, presets, option declarations and SHACL shapes are packaged; nothing needs to be
-compiled or copied. Planned, not available yet: `pip install "ckanext-hvd[validation,dcat]"` from PyPI.
+compiled or copied.
 
 There are no database migrations and no command-line commands: the value is stored in the dataset, like any other Scheming field.
 
@@ -155,7 +163,7 @@ Set these in `ckan.ini`; the first two can also be changed by a sysadmin on `/ck
 | Option | Default | Meaning |
 |---|---|---|
 | `ckanext.hvd.require_precise_category` | `true` | refuse a category that has datasets under it when none of them is chosen; a sysadmin can change it on `/ckan-admin/config` |
-| `ckanext.hvd.guidance_url` | empty | your page about which datasets may be marked; linked from the form (also on `/ckan-admin/config`) |
+| `ckanext.hvd.guidance_url` | empty | the full address (`http://` or `https://`) of your page about which datasets may be marked; linked from the form (also on `/ckan-admin/config`) |
 | `ckanext.hvd.hidden_orders` | empty | EU order numbers (prefixes) of categories or datasets the form does not offer, for example `0602` to leave out the 25 inland waterways datasets that a catalogue without waterways cannot have; empty offers everything |
 
 ## Keeping the vocabulary current
@@ -167,9 +175,12 @@ order numbers: `01` a category, `0101` a dataset in it, `060201` a dataset in th
 ## API, access and data
 
 - `hvd_validate_dataset` (GET-able, `id`: the dataset's name or id) returns `{conforms, violations, warnings, infos}`, each finding
-  `{severity, path, message, focus, value}`. Whoever may edit the dataset (CKAN's `package_update` permission) may call it; others get a 403. It needs
+  `{severity, path, message, focus, value}`. Whoever may edit the dataset (CKAN's `package_update` permission) may call it; others get a 403, as from `package_update`. The check page
+  (`/dataset/<id>/hvd-validate`) answers as CKAN's dataset page: 404 for a dataset the user may not read, 403 for one the user may read but not
+  edit. It needs
   ckanext-dcat and pyshacl, otherwise it answers with a validation error that says so.
-- The extension chains `package_update` to check all the resources of a dataset that becomes an HVD (see above); it changes nothing else.
+- The extension chains `package_update` to check all the resources of a dataset that becomes an HVD (see above), and, when distributions
+  inherit the dataset's licence, a new licence against them; it changes nothing else.
 - The value is stored in the dataset (field `hvd_category`, a JSON list of concept URIs). The extension keeps no tables and sends nothing over the
   network.
 - What the page shows is what the export carries, with one deliberate difference: the form stores the category above a chosen dataset, the page shows

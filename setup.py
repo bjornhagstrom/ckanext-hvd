@@ -1,14 +1,23 @@
+import re
 from pathlib import Path
 
 from setuptools import find_namespace_packages, setup
 
 HERE = Path(__file__).parent
+REPOSITORY = "https://github.com/bjornhagstrom/ckanext-hvd/blob/main/"
+
+
+def long_description():
+    """The README for PyPI, with links that work outside the repository."""
+    text = (HERE / "README.md").read_text(encoding="utf-8")
+    return re.sub(r"(?<!!)\[([^\]]*)\]\((?!https?://|#|mailto:)([^)]+)\)", lambda m: "[" + m.group(1) + "](" + REPOSITORY + m.group(2) + ")", text)
+
 
 setup(
     name="ckanext-hvd",
-    version="0.3.0.dev0",
+    version="0.3.0",
     description="High-value datasets (HVD) in CKAN: a form field with the EU category vocabulary, a display, and the DCAT markers",
-    long_description=(HERE / "README.md").read_text(encoding="utf-8"),
+    long_description=long_description(),
     long_description_content_type="text/markdown",
     author="Bjorn Hagstrom",
     author_email="bjorn@hagstrom.nu",

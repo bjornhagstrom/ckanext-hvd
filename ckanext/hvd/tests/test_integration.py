@@ -230,10 +230,54 @@ def test_a_distribution_that_is_neither_an_api_nor_a_bulk_download_is_refused():
     exported as dcat:accessURL, which is neither."""
     with pytest.raises(ValidationError) as refused:
         _dataset(hvd_category=[ADDRESSES], resources=[dict(FILE, download_url="")])
-    assert "bulk download" in str(refused.value.error_dict["resources"])
+    neither = str(refused.value.error_dict["resources"])
+    # The fields are named as the portal's schema labels them (hvd_schema.yaml), so the editor knows which to fill in.
+    assert "bulk download" in neither and '"Download URL"' in neither and '"Data service"' in neither
+    # "not both" would mislead an editor who has filled in neither, with the address in CKAN's own URL field.
+    assert "neither is filled in" in neither and "not both" not in neither and "does not count as a download address" in neither
     with pytest.raises(ValidationError) as refused:
         _dataset(hvd_category=[ADDRESSES], resources=[dict(FILE, access_services=[COMPLETE])])
     assert "not both" in str(refused.value.error_dict["resources"])
+
+
+def test_the_distribution_rule_names_the_fields_in_general_words_without_a_schema_label(monkeypatch):
+    from ckanext.hvd import validators
+
+    monkeypatch.setattr(validators, "_resource_field_label", lambda dataset_type, field_name: "")
+    with pytest.raises(ValidationError) as refused:
+        _dataset(hvd_category=[ADDRESSES], resources=[dict(FILE, download_url="")])
+    neither = str(refused.value.error_dict["resources"])
+    assert "(a data service)" in neither and "(a download address)" in neither
+
+
+@pytest.mark.ckan_config("ckan.locale_default", "en")
+@pytest.mark.ckan_config("ckan.locales_offered", "en sv")
+def test_the_distribution_rule_is_translated_with_the_labels_of_the_page_language(app):
+    """A request in Swedish gets the text in Swedish, with the fields named as the schema labels them."""
+    sysadmin = factories.SysadminWithToken()
+    org = factories.Organization()
+    answer = app.post("/sv/api/3/action/package_create", headers={"Authorization": sysadmin["token"]}, json={
+        "name": "adresser", "title": "Adresser", "owner_org": org["id"], "hvd_category": [ADDRESSES],
+        "resources": [dict(FILE, download_url="")]})
+    assert answer.status_code == 409
+    problem = str(answer.json["error"]["resources"])
+    assert "inget av dem är ifyllt: fyll i det ena." in problem and '"Download URL"' in problem and '"Data service"' in problem
+    assert "räknas inte som en nedladdningsadress" in problem and "inte båda" not in problem
+
+
+def test_the_message_names_both_service_fields_once_each_and_an_uploaded_file(monkeypatch):
+    from ckanext.hvd import validators
+
+    labels = {"access_service_ids": "Services", "access_services": "Services", "download_url": "File"}
+    monkeypatch.setattr(validators, "_resource_field_label", lambda dataset_type, field_name: labels[field_name])
+    assert '("Services")' in validators.distribution_problem([], None, "")   # the same label once
+    labels["access_services"] = "Service"
+    assert '("Services" or "Service")' in validators.distribution_problem([], None, "")
+    service = {"endpoint_url": ["https://example.org/api"], "title": "API"}
+    both = validators.distribution_problem([service], None, "", "upload", "https://example.org/file.csv")
+    assert both and "an uploaded file" in both and '"File"' not in both
+    everything = validators.distribution_problem([service], None, "https://example.org/a.csv", "upload", "https://example.org/file.csv")
+    assert '("File" and an uploaded file)' in everything
 
 
 def test_a_bulk_download_whose_url_is_its_download_address_gets_that_as_its_access_address(app):
@@ -262,7 +306,7 @@ def test_an_empty_data_service_row_is_no_data_service_and_is_left_out_of_the_exp
 def _older_hvd(monkeypatch):
     """A dataset saved as an HVD before the stricter checks: CKAN's cc-by, files without a download address."""
     monkeypatch.setattr("ckanext.hvd.validators.licence_problems", lambda *args: [])
-    monkeypatch.setattr("ckanext.hvd.validators.distribution_problem", lambda *args: None)
+    monkeypatch.setattr("ckanext.hvd.validators.distribution_problem", lambda *args, **kwargs: None)
     old = _dataset(hvd_category=[ADDRESSES], license_id="cc-by",
                    resources=[dict(FILE, download_url=""), dict(FILE, name="Fil 2", download_url="")])
     monkeypatch.undo()
@@ -344,6 +388,33 @@ def test_a_new_licence_on_an_hvd_is_checked_for_the_distributions_that_inherit_i
 def test_a_new_licence_is_not_refused_for_a_distribution_with_its_own():
     dataset = _dataset(hvd_category=[ADDRESSES], license_id="cc-zero")
     helpers.call_action("package_patch", context={"user": factories.Sysadmin()["name"]}, id=dataset["id"], license_id="notspecified")
+
+
+def test_a_new_licence_is_not_checked_against_distributions_that_do_not_inherit_it(monkeypatch):
+    """Without ckanext.dcat.resource.inherit.license a distribution is exported with its own licence only: the dataset's new one says
+    nothing about it, and the dataset's own validator checks the new licence. The chained action alone, with CKAN's action stubbed."""
+    from ckanext.hvd import actions
+    monkeypatch.setattr("ckanext.hvd.validators.inherits_licence", lambda: True)
+    dataset = _dataset(hvd_category=[ADDRESSES], license_id="cc-zero", resources=[dict(FILE, license="")])
+    monkeypatch.setattr("ckanext.hvd.validators.inherits_licence", lambda: False)
+    sysadmin = factories.Sysadmin()
+    assert actions.package_update(lambda context, data_dict: "saved", {"user": sysadmin["name"]},
+                                  dict(dataset, license_id="notspecified")) == "saved"
+
+
+@pytest.mark.parametrize("service, missing", [
+    (dict(COMPLETE, endpoint_url=[]), "endpoint address"),
+    (dict(COMPLETE, endpoint_url=["intranet/api"]), "endpoint address"),
+    (dict(COMPLETE, endpoint_description="See the OpenAPI file on the intranet"), "API description"),
+])
+def test_a_data_service_of_an_hvd_needs_an_endpoint_and_an_api_description_that_are_web_addresses(service, missing):
+    """The shapes ask for dcat:endpointURL and dcat:endpointDescription as addresses (sh:nodeKind sh:IRI)."""
+    with pytest.raises(ValidationError) as refused:
+        _with_service(service, hvd_category=[ADDRESSES])
+    assert missing in str(refused.value)
+    # On the subfield, where the scheming form shows it.
+    place = "endpoint_url" if missing == "endpoint address" else "endpoint_description"
+    assert refused.value.error_dict["resources"][0]["access_services"][0][place], refused.value.error_dict
 
 
 def test_an_unknown_category_is_named_also_when_a_dataset_becomes_an_hvd():

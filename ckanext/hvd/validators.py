@@ -126,9 +126,33 @@ def inherits_licence():
     return toolkit.asbool(toolkit.config.get(DCAT_INHERIT_LICENCE, False))
 
 
+_UNVERSIONED_CC_BY = re.compile(r"https?://(?:www\.)?opendefinition\.org/licenses/cc-by/?", re.IGNORECASE)
+
+
+def allowed_licences():
+    """[(id, title)] in the portal's licence list that are exported as CC BY 4.0 or CC0, in the list's order."""
+    return [(str(item["id"]), str(item.get("title") or item["id"])) for item in toolkit.get_action("license_list")({"ignore_auth": True}, {})
+            if item.get("id") and eu_licence(str(item.get("url") or "").strip()) is not None]
+
+
 def _dataset_licence_message(value):
-    return _("A high-value dataset must be published under CC0 or CC BY 4.0. The export cannot give the licence '{licence}' as one "
-             "of them: a licence without a version, such as CKAN's own cc-by, is not CC BY 4.0.").format(licence=str(value).strip())
+    licence = str(value).strip()
+    address = licence_address(licence)
+    if _UNVERSIONED_CC_BY.fullmatch(address or ""):
+        first = _("A high-value dataset must be published under CC0 or CC BY 4.0. The licence '{licence}' does not say which version "
+                  "of CC BY it is, so the export cannot give it as CC BY 4.0.").format(licence=licence)
+    elif not address:
+        first = _("A high-value dataset must be published under CC0 or CC BY 4.0. The export cannot give the licence '{licence}' as "
+                  "one of them: it is not an address, and the portal's licence list gives no address for it.").format(licence=licence)
+    else:
+        first = _("A high-value dataset must be published under CC0 or CC BY 4.0, and the licence '{licence}' is neither.").format(
+            licence=licence)
+    allowed = allowed_licences()
+    if allowed:
+        return first + " " + _("Licences on this portal that can be used: {licences}.").format(
+            licences=", ".join("%s (%s)" % (title, id_) if title != id_ else id_ for id_, title in allowed))
+    return first + " " + _("No licence in this portal's list can be used: give CC BY 4.0 or CC0 as its address (for example "
+                           "https://creativecommons.org/licenses/by/4.0/), or ask the portal's administrator to add one to the list.")
 
 
 def _licence_message(value):
@@ -192,7 +216,9 @@ def hvd_licence(key, data, errors, context):
 def _requirements():
     return (
         ("title", _("a name")),
-        ("endpoint_description", _("a link to the API description (OpenAPI or Swagger)")),
+        ("endpoint_url", _("an endpoint address (a web address)")),
+        ("endpoint_urls", _("endpoint addresses that are all web addresses")),
+        ("endpoint_description", _("a link to the API description (OpenAPI or Swagger, a web address)")),
         ("documentation", _("a documentation page (a web address)")),
     )
 
@@ -204,6 +230,17 @@ def web_address(value):
     """An http(s) address that can be written as an IRI."""
     text = str(value or "").strip()
     return text.lower().startswith(("http://", "https://")) and not _ILLEGAL.search(text)
+
+
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def exported_address(value):
+    """Whether ckanext-dcat writes a value as an address (URIRefOrLiteral): it starts with http:// or https:// as written (lower
+    case) and has no control characters; ckanext-dcat percent-encodes spaces and the other characters an IRI cannot hold. Anything
+    else it writes as text, which the shapes refuse where they ask for an address (endpoint URL, endpoint description)."""
+    text = str(value or "").strip()
+    return text.startswith(("http://", "https://")) and len(text.split("://", 1)[1]) > 0 and not _CONTROL.search(text)
 
 
 def email_address(value):
@@ -241,18 +278,101 @@ def service_list(value):
     return [item for item in (value or []) if isinstance(item, dict)] if isinstance(value, (list, tuple)) else []
 
 
-def distribution_problem(services, registry_ids, download_url, url_type=None, url=None):
+def _resource_field_label(dataset_type, field_name):
+    """The label the portal's ckanext-scheming schema gives a resource field, in the page's language, as the form shows it.
+    "" when scheming's helpers are not there, the dataset type has no schema, the schema lacks the field or its label, or
+    the label cannot be put in a language here (scheming_language_text needs CKAN's request or app context)."""
+    get_schema = getattr(toolkit.h, "scheming_get_dataset_schema", None)   # a missing helper is an AttributeError
+    language_text = getattr(toolkit.h, "scheming_language_text", None)
+    if not callable(get_schema) or not callable(language_text):
+        return ""
+    dataset_type = dataset_type.strip() if isinstance(dataset_type, str) and dataset_type.strip() else "dataset"
+    schema = get_schema(dataset_type)
+    fields = schema.get("resource_fields") if isinstance(schema, dict) else None
+    field = next((f for f in fields or [] if isinstance(f, dict) and f.get("field_name") == field_name), None)
+    if not field or not field.get("label"):
+        return ""
+    try:
+        label = language_text(field["label"])
+    except RuntimeError:   # outside a request or app context
+        return ""
+    return label.strip() if isinstance(label, str) else ""
+
+
+def _service_fields(dataset_type):
+    """How the message names the data service fields: both labels when the schema has both (the same label once)."""
+    labels = list(dict.fromkeys(label for label in (_resource_field_label(dataset_type, name)
+                                                    for name in ("access_service_ids", "access_services")) if label))
+    if len(labels) == 2:
+        return _('"{first}" or "{second}"').format(first=labels[0], second=labels[1])
+    return '"{label}"'.format(label=labels[0]) if labels else _("a data service")
+
+
+def distribution_problem(services, registry_ids, download_url, url_type=None, url=None, dataset_type=None):
     """HVD 3.0.1 (the shapes' xone on a distribution): it is an API (a data service) or a bulk download (dcat:downloadURL, from the
     resource's download_url, or an uploaded file, whose address the export gives as its download address), not both and not neither.
-    ckanext-dcat writes a resource's url as dcat:accessURL, which is neither."""
+    ckanext-dcat writes a resource's url as dcat:accessURL, which is neither. The text names the fields as the portal's form labels
+    them, so that the editor knows which ones to fill in or empty."""
     if _present(download_url) and not web_address(download_url):
         return _("The download address must be a web address that starts with http:// or https://.")
     has_service = any(not empty_service(service) for service in services) or bool(registry_services(registry_ids))
     has_download = bool(_present(download_url)) or (str(url_type or "") == "upload" and bool(_present(url)))
     if has_service == has_download:
-        return _("A distribution of a high-value dataset is either an API (a data service) or a bulk download (a download address), "
-                 "not both and not neither.")
+        service = _service_fields(dataset_type)
+        label = _resource_field_label(dataset_type, "download_url")
+        field = '"{label}"'.format(label=label) if label else _("a download address")
+        if not has_service:
+            text = _("A distribution of a high-value dataset is either an API ({service}) or a bulk download ({download}), and neither is "
+                     "filled in: fill in one of them.").format(service=service, download=field)
+            if _present(url):   # the usual reason: the editor has given the address in CKAN's own field
+                text += " " + _('The address in "{field}" does not count as a download address.').format(
+                    field=_resource_field_label(dataset_type, "url") or "URL")
+            return text
+        uploaded = str(url_type or "") == "upload" and _present(url)   # an uploaded file is a bulk download too
+        if uploaded and _present(download_url):
+            download = _("{field} and an uploaded file").format(field=field)   # both count: name both, not one at a time
+        elif uploaded:
+            download = _("an uploaded file")
+        else:
+            download = field
+        return _("A distribution of a high-value dataset is either an API ({service}) or a bulk download ({download}): fill in one of "
+                 "them, not both.").format(service=service, download=download)
     return None
+
+
+def _requirement_met(field, service):
+    """The name is text. The endpoint (a list, as the form stores it, or one address) and the API description are written by
+    ckanext-dcat, as addresses only when they look like one to it (exported_address): the shapes ask for addresses, so every endpoint
+    given must be one, and there must be at least one. The documentation page is written by this extension and must be an IRI."""
+    if field == "title":
+        return bool(str(service.get("title") or "").strip())
+    if field in ("endpoint_url", "endpoint_urls"):
+        items = _endpoint_items(service.get("endpoint_url"))
+        if field == "endpoint_url":
+            return any(str(item or "").strip() for item in items)
+        # Every item is exported; a blank one is left out of an HVD's export (profiles.py), the others must all be addresses.
+        return all(exported_address(item) for item in items if str(item or "").strip())
+    if field == "endpoint_description":
+        return exported_address(service.get(field))
+    return web_address(service.get(field))
+
+
+def _endpoint_items(value):
+    """The endpoints as ckanext-dcat reads them for the export (RDFProfile._read_list_value): a list as it is, a JSON list, or else
+    a text split at its commas (a legacy form), one address when it has none."""
+    if value is None or value is missing:
+        return []
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    if isinstance(value, str):
+        if not value:
+            return []
+        try:
+            parsed = json.loads(value)
+        except ValueError:
+            return value.split(",") if "," in value else [value]
+        return parsed if isinstance(parsed, list) else [value]
+    return [value]
 
 
 def service_problems(service):
@@ -260,8 +380,8 @@ def service_problems(service):
     written as an address in the export, so it must be one."""
     if empty_service(service):
         return []
-    problems = [(field, text) for field, text in _requirements()
-                if not str(service.get(field) or "").strip() or (field == "documentation" and not web_address(service.get(field)))]
+    problems = [("endpoint_url" if field == "endpoint_urls" else field, text) for field, text in _requirements()
+                if not _requirement_met(field, service)]
     if str(service.get("contact_email") or "").strip() and not email_address(service["contact_email"]):
         problems.append(("contact_email", _("a contact that is an e-mail address")))
     if str(service.get("license") or "").strip() and eu_licence(service["license"]) is None:
@@ -327,8 +447,10 @@ def hvd_data_services(key, data, errors, context):
                 errors.setdefault(("resources", index, "access_service_ids"), []).append(_registry_message(service, text))
         download = ("resources", index, "download_url")
         problem = distribution_problem(list(services.values()), data.get(("resources", index, "access_service_ids")), data.get(download),
-                                       data.get(("resources", index, "url_type")), data.get(("resources", index, "url")))
+                                       data.get(("resources", index, "url_type")), data.get(("resources", index, "url")),
+                                       dataset_type=data.get(("type",)))
         if problem:
+            # Also for an uploaded file: CKAN's upload control has no place for an error, and one on "url" is hidden while a file is chosen.
             errors.setdefault(download if download in data else ("resources", index, "url"), []).append(problem)
 
 
@@ -351,7 +473,7 @@ def package_problems(package):
             for _field, text in service_problems(service):
                 found.append(_("Resource {resource}: {problem}").format(resource=number, problem=_registry_message(service, text)))
         problem = distribution_problem(services, resource.get("access_service_ids"), resource.get("download_url"), resource.get("url_type"),
-                                       resource.get("url"))
+                                       resource.get("url"), dataset_type=package.get("type"))
         if problem:
             found.append(_("Resource {resource}: {problem}").format(resource=number, problem=problem))
     return found

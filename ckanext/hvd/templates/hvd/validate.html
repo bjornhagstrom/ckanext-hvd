@@ -6,7 +6,7 @@
 <article class="module">
   <div class="module-content">
     <h1>{{ _('Check against DCAT-AP HVD') }}</h1>
-    <p><a href="{{ h.url_for('dataset.read', id=pkg_dict.name) }}">{{ pkg_dict.title or pkg_dict.name }}</a></p>
+    <p><a href="{{ h.url_for((pkg_dict.type or 'dataset') ~ '.read', id=pkg_dict.name) }}">{{ pkg_dict.title or pkg_dict.name }}</a></p>
     <p class="text-muted">{{ _('The dataset’s DCAT export is checked against the European shapes for DCAT-AP HVD 3.0.1. This is a structural check of the metadata, not a legal assessment of whether the dataset meets Regulation (EU) 2023/138. Nothing is saved.') }}</p>
     {% if error %}
       <div class="alert alert-danger" role="alert">{{ error }}</div>

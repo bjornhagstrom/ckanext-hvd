@@ -53,10 +53,12 @@ def package_update(original_action, context, data_dict):
         if not all(vocabulary.get(uri) for uri in categories):
             pass   # an unknown category: the field's own validator says so
         elif stored and not validators.as_list(stored.get("hvd_category")):
-            problems = validators.package_problems(dict(data_dict, resources=resources))
+            # The stored type first, for the labels in the message: CKAN keeps a dataset's type whatever the call says.
+            problems = validators.package_problems(dict(data_dict, resources=resources, type=stored.get("type") or data_dict.get("type")))
             if problems:
                 raise toolkit.ValidationError({"hvd_category": problems})
-        elif stored and "license_id" in data_dict and data_dict.get("license_id") != stored.get("license_id"):
+        elif stored and validators.inherits_licence() and "license_id" in data_dict and data_dict.get("license_id") != stored.get("license_id"):
+            # Only when the distributions inherit it: otherwise the dataset's licence is checked by its own validator, and theirs on their own.
             # A new licence on the dataset changes what the distributions that inherit it are exported with, though they did not change.
             inheriting = [(i, "") for i, r in enumerate(resources) if not str(r.get("license") or "").strip()]
             problems = [message if index is None else _("Resource {resource}: {problem}").format(resource=index + 1, problem=message)

@@ -134,7 +134,25 @@ def test_the_licence_validator_judges_the_dataset_and_what_each_distribution_is_
 def test_the_datasets_licence_and_a_distributions_get_their_own_messages():
     dataset = _licence_errors([GEOSPATIAL], {("license_id",): "cc-by", ("resources", 0, "license"): CC_BY})[("license_id",)][0]
     resource = _licence_errors([GEOSPATIAL], {("license_id",): "cc-zero", ("resources", 0, "license"): "cc-nc"})[("resources", 0, "license")][0]
-    assert "without a version" in dataset and "address" in resource and dataset != resource
+    assert "which version" in dataset and "address" in resource and dataset != resource
+
+
+def test_the_datasets_licence_message_names_the_licences_on_the_portal_that_can_be_used():
+    """CKAN's own list has cc-zero, and nothing for CC BY 4.0: cc-by is opendefinition.org's page for every version."""
+    other = _licence_errors([GEOSPATIAL], {("license_id",): "odc-odbl", ("resources", 0, "license"): CC_BY})[("license_id",)][0]
+    unversioned = _licence_errors([GEOSPATIAL], {("license_id",): "cc-by", ("resources", 0, "license"): CC_BY})[("license_id",)][0]
+    assert "is neither" in other and "cc-by" not in other.replace("'odc-odbl'", "")
+    assert "which version" in unversioned
+    assert other.endswith("can be used: Creative Commons CCZero (cc-zero).") and unversioned.endswith("(cc-zero).")
+    unknown = _licence_errors([GEOSPATIAL], {("license_id",): "CC-BY-4.0", ("resources", 0, "license"): CC_BY})[("license_id",)][0]
+    assert "not an address" in unknown and "is neither" not in unknown
+
+
+def test_the_datasets_licence_message_says_what_to_do_when_no_licence_on_the_portal_can_be_used(monkeypatch):
+    from ckanext.hvd import validators
+    monkeypatch.setattr(validators, "allowed_licences", lambda: [])
+    message = _licence_errors([GEOSPATIAL], {("license_id",): "odc-odbl", ("resources", 0, "license"): CC_BY})[("license_id",)][0]
+    assert "No licence in this portal's list can be used" in message and "Licences on this portal" not in message
 
 
 def test_a_distribution_without_a_licence_needs_one_unless_ckanext_dcat_passes_on_the_datasets(monkeypatch):
@@ -176,13 +194,19 @@ def test_a_distribution_is_an_api_or_a_bulk_download_not_both_and_not_neither():
     assert distribution_problem([service], None, "https://example.org/a.csv")
     assert distribution_problem([], None, "", "upload", "https://example.org/file.csv") is None   # an uploaded file is a bulk download
     assert distribution_problem([], None, "", "upload", "")   # not without its address
+    # Without ckanext-scheming's helpers the fields are named in general words.
+    assert "a data service" in distribution_problem([], None, "") and "a download address" in distribution_problem([], None, "")
     assert distribution_problem([service], None, "", "upload", "https://example.org/file.csv")
+    assert "does not count" not in distribution_problem([], None, "")   # only when there is an address in the resource's url
+    assert 'The address in "URL" does not count' in distribution_problem([], None, "", "", "https://example.org/a.csv")
+    assert "not both" in distribution_problem([service], None, "https://example.org/a.csv")
     assert "download address" in distribution_problem([], None, "se bifogad fil")
 
 
 def test_a_data_services_own_licence_must_be_cc0_or_cc_by_4_given_as_an_address():
     from ckanext.hvd.validators import service_problems
-    complete = {"title": "API", "endpoint_description": "https://example.org/openapi.json", "documentation": "https://example.org/doc"}
+    complete = {"title": "API", "endpoint_url": ["https://example.org/api"], "endpoint_description": "https://example.org/openapi.json",
+                "documentation": "https://example.org/doc"}
     assert service_problems(dict(complete, license=CC_BY)) == []
     assert [field for field, _text in service_problems(dict(complete, license="cc-by-4.0"))] == ["license"]
 
@@ -237,6 +261,15 @@ def test_licence_and_language_findings_get_a_text():
     sh = "http://www.w3.org/ns/shacl#"
     composite = "Node <x> must conform to one or more shapes in [ sh:path dct:license ] , [ sh:path dct:rights ]"
     assert friendly(None, sh + "OrConstraintComponent", composite) == "A licence or a rights statement is missing."
+    mapping = ('Node <http://www.opendefinition.org/licenses/cc-by> must conform to one or more shapes in [ sh:minCount Literal("1") ; '
+               'sh:path skos:exactMatch ] , [ sh:minCount Literal("1") ; sh:path owl:sameAs ]')
+    assert friendly(None, sh + "OrConstraintComponent", mapping).startswith("The licence is not tied to one of the EU's licence addresses")
+    other = "Node <http://example.org/x> must conform to exactly one shape in [ sh:path dcat:theme ] , [ sh:path dcat:keyword ]"
+    assert friendly(None, sh + "XoneConstraintComponent", other).startswith("This part does not meet a rule")
+    blank = "Node [ rdf:type vcard:Organization ] must conform to one or more shapes in [ sh:path vcard:hasEmail ] , [ sh:path vcard:hasURL ]"
+    assert friendly(None, sh + "OrConstraintComponent", blank) == "The contact point needs an e-mail address or a web address."
+    literal = 'Node Literal("x") must conform to exactly one shape in [ sh:path dcat:theme ]'
+    assert friendly(None, sh + "XoneConstraintComponent", literal).startswith("This part does not meet a rule")
     assert friendly("http://purl.org/dc/terms/title", sh + "AndConstraintComponent",
                     'Value does not conform to shape MinCount 1: [ sh:languageIn ( Literal("en") ) ]').startswith("An English version")
 
@@ -272,3 +305,43 @@ def test_data_services_given_as_a_json_string_are_checked_too():
     hvd_data_services(("hvd_category",), data, errors, {})
     assert any("API description" in message for message in errors[("resources", 0, "access_services")])
     assert ("resources", 0, "url") not in errors   # it is an API
+
+
+def test_the_precise_option_accepts_a_boolean_or_a_number():
+    """_on_off reads a boolean or a number too (in the schema, unicode_safe has already made text of it)."""
+    from ckan.plugins import toolkit
+    from ckanext.hvd import settings
+
+    for value, expected in ((False, "false"), (0, "false"), (True, "true"), (1, "true"), ("Off", "false")):
+        assert settings._on_off(value) == expected, value
+    with pytest.raises(toolkit.Invalid):
+        settings._on_off("")
+
+
+def test_the_guidance_page_is_given_only_as_a_web_address(monkeypatch):
+    """A value in the configuration file is not checked when saved; the form links to it only when it is an http(s) address."""
+    from ckanext.hvd import settings
+
+    for value, expected in (("https://example.org/hvd", "https://example.org/hvd"), ("javascript:alert(1)", ""), ("/hvd", ""), (None, "")):
+        monkeypatch.setattr(settings.toolkit, "config", {settings.GUIDANCE: value} if value is not None else {})
+        assert settings.guidance_url() == expected, value
+
+
+def test_a_data_service_endpoint_is_a_web_address_in_a_list_or_alone():
+    from ckanext.hvd import validators
+    complete = {"title": "API", "endpoint_description": "https://example.org/openapi.json", "documentation": "https://example.org/doc"}
+    for endpoint, ok in ((["https://example.org/api"], True), ('["https://example.org/api"]', True), ("https://example.org/api", True),
+                         (["https://example.org/tiles/{z}/{x}/{y}"], True),   # ckanext-dcat percent-encodes the braces
+                         ([], False), (["", "api"], False), ("", False), (None, False),
+                         (["https://example.org/api", "intranet/api"], False),   # every one is exported, the second as text
+                         (["Https://example.org/api"], False),   # ckanext-dcat writes it as text: it compares the scheme as written
+                         (["https://example.org/api", "", " "], True),   # blank items are left out of the export (profiles.py)
+                         ("https://example.org/api,intranet/api", False),   # ckanext-dcat splits a text at its commas
+                         ("https://example.org/a,https://example.org/b", True)):
+        fields = [field for field, _text in validators.service_problems(dict(complete, endpoint_url=endpoint))]
+        assert fields == ([] if ok else ["endpoint_url"]), endpoint
+    texts = [text for _field, text in validators.service_problems(dict(complete, endpoint_url=["https://example.org/api", "api"]))]
+    assert texts == ["endpoint addresses that are all web addresses"]
+    for description in ("Https://example.org/openapi.json", "See the intranet"):
+        problems = validators.service_problems(dict(complete, endpoint_url=["https://example.org/api"], endpoint_description=description))
+        assert [field for field, _text in problems] == ["endpoint_description"], description

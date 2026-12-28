@@ -71,10 +71,15 @@ def _local(term):
 
 def friendly(path, component, message):
     """The shapes' own texts are English only (no official translation exists), so the common findings get a text in the page's
-    language here, keyed by the property's local name and the kind of rule. Everything else keeps the shapes' English."""
+    language here, keyed by the property's local name and the kind of rule. Everything else keeps the shapes' English, except a rule
+    that combines shapes, whose text lists them in Turtle."""
     name, rule = _local(path), _local(component)
     if "must conform to one or more shapes" in message and ("dct:license" in message or "dct:rights" in message):
         return _("A licence or a rights statement is missing.")
+    if "must conform to one or more shapes" in message and ("skos:exactMatch" in message or "owl:sameAs" in message):
+        # dct:LicenseDocumentShape/permissive: a licence should be tied to a licence in the EU's vocabulary
+        return _("The licence is not tied to one of the EU's licence addresses (CC BY 4.0 or CC0). Use CC BY 4.0 or CC0, given as an "
+                 "address the export knows, for example https://creativecommons.org/licenses/by/4.0/.")
     if "HVDCategoryRestriction" in message:
         return _("Use the most precise category: choose the dataset under the category when one fits (HVD 3.0.1 requires it).")
     if "servesDataset" in message and "accessService" in message:
@@ -103,6 +108,13 @@ def friendly(path, component, message):
         return _("The text has no language tag.")
     if rule == "ClassConstraintComponent" and name == "hvdCategory":
         return _("The category is not a concept in the HVD vocabulary.")
+    combined = "must conform to one or more shapes" in message or message.startswith("Value does not conform to Shape")
+    if combined and ("vcard:hasEmail" in message or "vcard:hasURL" in message):
+        return _("The contact point needs an e-mail address or a web address.")
+    if (message.startswith("Node ") and "must conform to" in message) or message.startswith("Value does not conform to Shape ["):
+        # A rule that combines several shapes (sh:or, sh:xone, or sh:node around one): pyshacl's text gives the node (<address>,
+        # [ blank node ] or Literal) and lists the shapes in Turtle, unreadable on a page
+        return _("This part does not meet a rule of DCAT-AP HVD 3.0.1 that combines several properties. See the specification.")
     return message
 
 
@@ -112,6 +124,10 @@ def _title(graph, focus):
         return ""
     title = graph.value(focus, DCTERMS.title)
     return str(title) if title is not None else ""
+
+
+_EU_LICENCE_ADDRESSES = {"http://publications.europa.eu/resource/authority/licence/CC_BY_4_0",
+                         "http://publications.europa.eu/resource/authority/licence/CC0"}   # validators.EU_LICENCES
 
 
 def validate_graph(graph):
@@ -139,6 +155,10 @@ def validate_graph(graph):
                         "Choose the dataset under the category.")
         focus = results.value(result, SH.focusNode)
         value = results.value(result, SH.value)
+        if "must conform to one or more shapes" in raw and "skos:exactMatch" in raw and isinstance(focus, rdflib.URIRef):
+            if str(focus) in _EU_LICENCE_ADDRESSES:
+                continue   # the EU's own address is the licence in its vocabulary; the shape asks a tie only of other licences
+            value = rdflib.Literal(str(focus))   # say which licence: the address is otherwise hidden as a node of the export
         kinds = [_short(graph, kind) for kind in graph.objects(focus, RDF.type)] if focus is not None else []
         finding = {
             "severity": severity,

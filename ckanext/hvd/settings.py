@@ -21,11 +21,13 @@ def precise_category_required():
 
 
 def guidance_url():
-    return str(toolkit.config.get(GUIDANCE) or "").strip()
+    """The page's address, or "" when it is not an http(s) address (a value in the configuration file is not checked when saved)."""
+    text = str(toolkit.config.get(GUIDANCE) or "").strip()
+    return text if text.lower().startswith(("http://", "https://")) else ""
 
 
 def _on_off(value):
-    text = str(value or "").strip().lower()
+    text = ("" if value is None else str(value)).strip().lower()
     if text in ("true", "on", "1", "yes"):
         return "true"
     if text in _OFF:

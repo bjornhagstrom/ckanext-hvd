@@ -124,13 +124,76 @@ def test_the_action_checks_a_stored_dataset(app):
 def test_the_page_shows_the_result_to_an_editor(app):
     dataset = _dataset(COMPLETE)
     sysadmin = factories.SysadminWithToken()
-    page = app.get("/dataset/%s/hvd-validate" % dataset["name"], headers={"Authorization": sysadmin["token"]})
-    assert "Check against DCAT-AP HVD" in page.get_data(as_text=True)
+    html = app.get("/dataset/%s/hvd-validate" % dataset["name"], headers={"Authorization": sysadmin["token"]}).get_data(as_text=True)
+    assert "Check against DCAT-AP HVD" in html
+    if pyshacl:   # a result (the alert with role="status"), not the error alert
+        assert 'role="status"' in html and 'role="alert"' not in html
+    else:
+        assert "pyshacl" in html
+    assert 'href="/dataset/%s"' % dataset["name"] in html
 
 
 def test_the_page_is_refused_for_a_visitor(app):
     dataset = _dataset(COMPLETE)
     app.get("/dataset/%s/hvd-validate" % dataset["name"], status=403)
+
+
+def test_the_page_does_not_tell_that_a_private_dataset_is_there(app):
+    """As CKAN's dataset page: a private dataset the user may not read answers 404, as one that does not exist."""
+    dataset = _dataset(COMPLETE)
+    helpers.call_action("package_patch", context={"user": factories.Sysadmin()["name"]}, id=dataset["id"], private=True)
+    user = factories.UserWithToken()
+    private = app.get("/dataset/%s/hvd-validate" % dataset["name"], headers={"Authorization": user["token"]}, status=404)
+    missing = app.get("/dataset/no-such-dataset/hvd-validate", headers={"Authorization": user["token"]}, status=404)
+    message = "Dataset not found or you have no permission to view it"
+    assert message in private.get_data(as_text=True) and message in missing.get_data(as_text=True)
+    assert dataset["title"] not in private.get_data(as_text=True)
+
+
+@pytest.mark.ckan_config("ckan.auth.reveal_private_datasets", "true")
+def test_the_page_tells_a_signed_in_user_when_the_portal_reveals_private_datasets(app):
+    dataset = _dataset(COMPLETE)
+    helpers.call_action("package_patch", context={"user": factories.Sysadmin()["name"]}, id=dataset["id"], private=True)
+    user = factories.UserWithToken()
+    app.get("/dataset/%s/hvd-validate" % dataset["name"], headers={"Authorization": user["token"]}, status=403)
+    visitor = app.get("/dataset/%s/hvd-validate" % dataset["name"], follow_redirects=False, status=302)
+    assert "/user/login" in visitor.headers["Location"]
+
+
+@needs_pyshacl
+def test_a_licence_document_is_judged_by_its_address_and_the_message_names_it():
+    """The shapes' permissive rule asks a licence to be tied to one in the EU's vocabulary; the EU's own address is one."""
+    for address, warned in (("http://publications.europa.eu/resource/authority/licence/CC_BY_4_0", False),
+                            ("http://example.org/own-licence", True)):
+        graph = rdflib.Graph()
+        graph.add((rdflib.URIRef(address), rdflib.RDF.type, DCTERMS.LicenseDocument))
+        found = [f for f in validation.validate_graph(graph)["warnings"] if "not tied" in f["message"]]
+        assert bool(found) is warned, address
+        assert all(f["value"] == address for f in found)
+
+
+@needs_pyshacl
+def test_a_contact_point_without_email_or_web_address_gets_a_text_not_pyshacls():
+    graph = rdflib.Graph()
+    graph.parse(data='@prefix vcard: <http://www.w3.org/2006/vcard/ns#> . <http://example.org/d> '
+                     '<http://www.w3.org/ns/dcat#contactPoint> [ a vcard:Organization ; vcard:fn "Kontakt" ] .', format="turtle")
+    messages = [f["message"] for key in ("violations", "warnings") for f in validation.validate_graph(graph)[key]]
+    assert "The contact point needs an e-mail address or a web address." in messages
+    assert not any(m.startswith("Node ") for m in messages), messages
+
+
+@needs_pyshacl
+def test_a_data_services_contact_point_without_email_or_web_address_gets_a_text_not_pyshacls():
+    """The data service's rule wraps the or-rule in sh:node, which pyshacl words differently ("Value does not conform to Shape")."""
+    graph = rdflib.Graph()
+    graph.parse(data='@prefix vcard: <http://www.w3.org/2006/vcard/ns#> . @prefix dcat: <http://www.w3.org/ns/dcat#> . '
+                     '<http://example.org/s> a dcat:DataService ; dcat:contactPoint [ a vcard:Organization ; vcard:fn "Kontakt" ] .',
+                format="turtle")
+    found = [f for key in ("violations", "warnings") for f in validation.validate_graph(graph)[key]]
+    assert any(f["path"] == "dcat:contactPoint" and f["message"] == "The contact point needs an e-mail address or a web address."
+               for f in found), found
+    # The graph has nothing else a service needs (legislation and more): only the contact point's findings are judged here.
+    assert not any(f["message"].startswith(("Node ", "Value does not conform")) for f in found if f["path"] == "dcat:contactPoint"), found
 
 
 def test_the_dataset_page_links_to_the_check_for_an_editor(app):
@@ -173,7 +236,7 @@ def test_with_the_requirement_off_the_category_finding_is_a_warning_that_says_it
 def test_a_dataset_without_any_api_gets_findings_in_the_pages_language_and_without_internal_addresses(app, monkeypatch, resources):
     # Saving is refused by the checks the export is made to show, so they are out of the way here.
     monkeypatch.setattr("ckanext.hvd.validators.licence_problems", lambda *args: [])
-    monkeypatch.setattr("ckanext.hvd.validators.distribution_problem", lambda *args: None)
+    monkeypatch.setattr("ckanext.hvd.validators.distribution_problem", lambda *args, **kwargs: None)
     sysadmin = factories.Sysadmin()
     dataset = helpers.call_action(
         "package_create", context={"user": sysadmin["name"]}, name="shacl-" + uuid.uuid4().hex[:8], title="Adresser", notes="Alla adresser.",

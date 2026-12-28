@@ -63,6 +63,12 @@ class HVDProfile(RDFProfile):
                     self.g.add((distribution, DCAT.downloadURL, CleanedURIRef(url)))
                     self.g.add((CleanedURIRef(url), RDF.type, RDFS.Resource))
         services = {s for d in distributions for s in self.g.objects(d, DCAT.accessService)}
+        # A blank endpoint (a JSON list stored without ckanext-scheming, which drops them) is written by ckanext-dcat as an empty text,
+        # which the shapes refuse as no address: it is no endpoint, as the checks when saving judge it (validators._requirement_met).
+        for service in services:
+            for value in list(self.g.objects(service, DCAT.endpointURL)):
+                if isinstance(value, Literal) and not str(value).strip():
+                    self.g.remove((service, DCAT.endpointURL, value))
         # DCAT-AP requires dcat:accessURL on every distribution. ckanext-dcat writes the resource's url as accessURL only when it differs
         # from download_url, so a bulk download whose url is its download address would have none: the download address is used.
         for distribution in distributions:
@@ -115,8 +121,7 @@ class HVDProfile(RDFProfile):
             if page and web_address(page) and (service, FOAF.page, None) not in self.g:
                 self.g.add((service, FOAF.page, URIRef(page)))
                 self.g.add((URIRef(page), RDF.type, FOAF.Document))
-            if (service, DCAT.servesDataset, None) not in self.g:
-                self.g.add((service, DCAT.servesDataset, dataset_ref))
+            self.g.add((service, DCAT.servesDataset, dataset_ref))   # many-valued: a shared service serves each dataset (catalog export)
             email = own_contact.get(str(service))
             if email and email_address(email) and (service, DCAT.contactPoint, None) not in self.g:
                 contact = BNode()   # the service's own contact: an e-mail address

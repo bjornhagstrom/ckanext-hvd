@@ -1,6 +1,51 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-28
+
+The first release on PyPI. Saving is stricter for a high-value dataset than in 0.2.0: see the licence, the API-or-download rule and the data
+service's endpoint under Changed. A dataset saved before keeps its values; the checks apply the next time it is saved.
+
+### Added
+
+- A distribution with a download address and no access address gets its download address as `dcat:accessURL`, which DCAT-AP requires
+  (ckanext-dcat leaves it out when the resource's url and download_url are the same). An uploaded file counts as a bulk download, and its
+  address is exported as `dcat:downloadURL`.
+- The category and dataset names are in every language of the EU vocabulary: the 24 official languages of the EU and Norwegian (`nb`, `nn`),
+  not only Swedish and English. A locale with a region (`pt_BR`, `sv_SE`) uses its language's names, and CKAN's `no` uses Bokmål; before, they
+  fell back to English. A language without names falls back to `ckan.locale_default` before English, as ckanext-scheming does; so do
+  readers without a page (`hvd_category_labels` for MCP, messages from the command line), which before got English.
+- CKAN 2.10 is supported: the suite passes on it without changes to the extension, and the CI matrix runs the newest 2.10 next to 2.11.1, the newest 2.11 and 2.12.
+
+### Changed
+
+- When saving, the message for a distribution that is both an API and a bulk download, or neither, names the fields as the
+  dataset type's ckanext-scheming schema labels them (`access_service_ids`, `access_services`, `download_url`), in the page's
+  language, and says what to do: fill in one of them, not both, or, when neither is filled in, that one is needed and that the
+  address in the resource's `url` does not count. An uploaded file is named as such. Without scheming or a label it
+  says "a data service" and "a download address". The export check (`/dataset/<id>/hvd-validate`) keeps its general text.
+- The licence check follows what the export carries, as the HVD 3.0.1 shapes judge it. A licence counts only when the export can say it is
+  CC0 or CC BY 4.0: CKAN's own `cc-by` (opendefinition.org's page for every version of CC BY) is now refused, and a licence that is not an
+  address is refused on a distribution. A distribution without its own licence needs one unless ckanext-dcat passes on the dataset's
+  (`ckanext.dcat.resource.inherit.license`); a new licence on such an HVD is checked against the distributions that inherit it. The export
+  maps Creative Commons' and SPDX's addresses for CC BY 4.0 and CC0, and CKAN's `cc-zero`, to the EU's licence addresses with
+  `skos:exactMatch` (unless the licence already has one), which the shapes accept, and gives an inherited licence the type
+  `dct:LicenseDocument`.
+- The message for a dataset's licence says why it is refused (CKAN's `cc-by` has no version, the licence has no address, or it is neither
+  CC0 nor CC BY 4.0) and names the licences in the portal's list that can be used, or, when there are none, what to do.
+- Each distribution of an HVD must be an API (a data service) or a bulk download (`download_url`), not both and not neither, as the shapes
+  require; before, only the check page found it.
+- A download address must be a web address, and a data service's own licence CC0 or CC BY 4.0 given as an address.
+- A data service of an HVD needs an endpoint address (`endpoint_url`); every endpoint address and the API description (`endpoint_description`)
+  must be a web address as ckanext-dcat writes one (starting with `http://` or `https://`; a text is read as ckanext-dcat reads it, split
+  at its commas), as the shapes require both as addresses; before, an empty endpoint or a description in words was saved and only the
+  check page found it. A blank endpoint is left out of an HVD's export.
+- The release workflow publishes only after the tests and the check of CKAN imports pass; every action in the workflows is pinned to a
+  commit.
+- `scripts/build_vocabulary.py` reads the vocabulary with one query to the SPARQL endpoint of the EU Publications Office instead of one request per concept, leaves out deprecated concepts, and writes nothing when the result is incomplete
+  (no concepts, fewer concepts or rows than the endpoint counts, a missing EU language, order number, parent or label, two versions, two labels in one language).
+- Tested with ckanext-dcat 2.4.6 (before: 2.4.4); the test image installs it.
+
+### Fixed
 
 - The check of the most precise category when saving also covers inland waterways (0602), a dataset with datasets under it: before,
   only the six top categories were checked, so 0602 alone was accepted although the HVD 3.0.1 shapes refuse it. The check now follows
@@ -9,36 +54,26 @@
   without that right could get the validation messages (licences, data services) instead of "not authorised".
 - The check page answers with a validation error when ckanext-dcat is not enabled, instead of a server error.
 - The dataset page loads the style of the HVD badge (it was loaded only with the form).
-- The licence check follows what the export carries, as the HVD 3.0.1 shapes judge it. A licence counts only when the export can say it is
-  CC0 or CC BY 4.0: CKAN's own `cc-by` (opendefinition.org's page for every version of CC BY) is now refused, and a licence that is not an
-  address is refused on a distribution. A distribution without its own licence needs one unless ckanext-dcat passes on the dataset's
-  (`ckanext.dcat.resource.inherit.license`); a new licence on such an HVD is checked against the distributions that inherit it. The export
-  maps Creative Commons' and SPDX's addresses for CC BY 4.0 and CC0, and CKAN's `cc-zero`, to the EU's licence addresses with
-  `skos:exactMatch` (unless the licence already has one), which the shapes accept, and gives an inherited licence the type
-  `dct:LicenseDocument`.
-- Each distribution of an HVD must be an API (a data service) or a bulk download (`download_url`), not both and not neither, as the shapes
-  require; before, only the check page found it.
 - An empty data service row, which the form stores when the editor fills in nothing, is no longer exported as an empty `dcat:DataService`
   with the HVD marks. A data service with an address of its own (`uri`) gets its documentation page and contact in the export too.
-- A distribution with a download address and no access address gets its download address as `dcat:accessURL`, which DCAT-AP requires
-  (ckanext-dcat leaves it out when the resource's url and download_url are the same). An uploaded file counts as a bulk download, and its
-  address is exported as `dcat:downloadURL`.
-- A download address must be a web address, and a data service's own licence CC0 or CC BY 4.0 given as an address.
 - The chained `package_update` checks all the resources only when a dataset becomes an HVD; before, it checked them at every update of an
   HVD, so an HVD saved before a stricter check could not be corrected one resource at a time. That works on CKAN 2.12, which validates
   only the resources that change; 2.10 and 2.11 validate them all at each save.
-- The release workflow publishes only after the tests and the check of CKAN imports pass; every action in the workflows is pinned to a
-  commit.
-- The category and dataset names are in every language of the EU vocabulary: the 24 official languages of the EU and Norwegian (`nb`, `nn`),
-  not only Swedish and English. A locale with a region (`pt_BR`, `sv_SE`) uses its language's names, and CKAN's `no` uses Bokmål; before, they
-  fell back to English. A language without names falls back to `ckan.locale_default` before English, as ckanext-scheming does; so do
-  readers without a page (`hvd_category_labels` for MCP, messages from the command line), which before got English.
 - One English name showed `&amp;` instead of `&` ("…regulation zones & reporting units"); fixed.
-- `scripts/build_vocabulary.py` reads the vocabulary with one query to the SPARQL endpoint of the EU Publications Office instead of one request per concept, leaves out deprecated concepts, and writes nothing when the result is incomplete
-  (no concepts, fewer concepts or rows than the endpoint counts, a missing EU language, order number, parent or label, two versions, two labels in one language).
-- Tested with ckanext-dcat 2.4.6 (before: 2.4.4); the test image installs it.
-- CKAN 2.10 is supported: the suite passes on it without changes to the extension, and the CI matrix runs the newest 2.10 next to 2.11.1, the newest 2.11 and 2.12.
 - The package declares the ckanext namespace, so it installs and loads on CKAN 2.11.1.
+- The check page answers 404 for a dataset the user may not read, as CKAN's dataset page does, so it no longer tells that a private
+  dataset exists. With `ckan.auth.reveal_private_datasets` on, as in CKAN, a signed-in user gets 403 and a visitor is sent to the login.
+  A user who can read the dataset but not edit it still gets 403.
+- The message at a field in the form uses CKAN's own `error-block` style; before, it was red text on a red background.
+- The check page no longer shows pyshacl's raw text for a rule that combines shapes: a licence not tied to one of the EU's licence addresses
+  (named in the finding) and a contact point without an e-mail or web address (of the dataset or of a data service) get their own message,
+  and other such rules a general one.
+  The EU's own licence addresses no longer get that warning.
+- A data service of an HVD serves the dataset (`dcat:servesDataset`) also when the editor gave it other datasets, and in the catalogue
+  export a service shared by several HVDs serves each of them; before, only the first, or only the editor's.
+- `ckanext.hvd.guidance_url` is linked from the form only when it is an http(s) address, also when set in the configuration file; a
+  site-relative path such as `/pages/hvd`, which 0.2.0 linked, is no longer linked: give the full address.
+- The check page links back to the dataset with its own type's page (for example `/geodata/<name>`), not always `/dataset/<name>`.
 
 ## [0.2.0] - 2026-11-01
 
